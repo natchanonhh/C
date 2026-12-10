@@ -1,0 +1,3973 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ระบบการเรียนรู้และทบทวนวิชา 308-131 Basic Programming (ภาษา C)</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600;700&family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Sarabun:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['"IBM Plex Sans Thai"', '"Sarabun"', 'sans-serif'],
+            body: ['"Sarabun"', '"IBM Plex Sans Thai"', 'sans-serif'],
+            mono: ['"IBM Plex Mono"', 'monospace'],
+          },
+          colors: {
+            ink: {
+              950: '#0A0A0A',
+              900: '#171717',
+              800: '#262626',
+              700: '#404040',
+              500: '#737373',
+              300: '#D4D4D4',
+              200: '#E5E5E5',
+              100: '#F2F2F2',
+              50: '#F9F9F9',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      font-family: 'Sarabun', 'IBM Plex Sans Thai', sans-serif;
+      background-color: #FFFFFF;
+      color: #0A0A0A;
+    }
+    h1, h2, h3, h4, button, .font-heading {
+      font-family: 'IBM Plex Sans Thai', 'Sarabun', sans-serif;
+    }
+    pre, code, .font-mono {
+      font-family: 'IBM Plex Mono', monospace;
+    }
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F2F2F2;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #737373;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #0A0A0A;
+    }
+  </style>
+</head>
+<body class="bg-white text-ink-950 min-h-screen flex flex-col antialiased selection:bg-ink-950 selection:text-white">
+
+  <!-- Top Academic Navigation Header -->
+  <header class="sticky top-0 z-40 bg-white border-b-2 border-ink-950">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Course Title -->
+      <button onclick="goHome()" class="flex items-center gap-3 text-left focus:outline-none group">
+        <div class="w-10 h-10 bg-ink-950 text-white flex items-center justify-center font-mono font-bold text-lg border border-ink-950 group-hover:bg-white group-hover:text-ink-950 transition-colors">
+          C
+        </div>
+        <div>
+          <div class="text-xs font-mono uppercase tracking-wider text-ink-500">
+            รหัสวิชา 308-131 | หลักสูตรเทคโนโลยีสารสนเทศและการสื่อสาร (ICT)
+          </div>
+          <h1 class="text-base sm:text-lg font-bold text-ink-950 leading-tight">
+            ระบบการเรียนรู้และทบทวนรายวิชา Basic Programming
+          </h1>
+        </div>
+      </button>
+
+      <!-- Academic Telemetry & Reference Tools -->
+      <div class="flex flex-wrap items-center gap-2">
+        <button onclick="openModal('profile-modal')" class="px-3 py-1.5 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs font-semibold transition-colors">
+          ผู้เรียน: <strong id="header-profile-name">ผู้เรียนทั่วไป</strong> (เปลี่ยนรหัส)
+        </button>
+        <div class="px-3 py-1.5 bg-ink-50 border border-ink-300 text-xs font-medium text-ink-950">
+          ระดับปัจจุบัน: <strong id="header-level">บทที่ 0 / 8</strong>
+        </div>
+        <div class="px-3 py-1.5 bg-ink-50 border border-ink-300 text-xs font-medium text-ink-950">
+          คะแนนสะสม: <strong id="header-xp">0 / 1,700</strong>
+        </div>
+        <div class="hidden xl:block px-3 py-1.5 bg-ink-50 border border-ink-300 text-xs font-medium text-ink-950">
+          ความจุคลังโจทย์จริง: <strong id="header-capacity">199,407,856 รูปแบบ</strong>
+        </div>
+
+        <button onclick="openModal('samples-modal')" class="px-3 py-1.5 bg-white hover:bg-ink-100 text-ink-950 border border-ink-950 text-xs font-semibold transition-colors">
+          ตัวอย่างโจทย์ 5 ข้อ/หัวข้อ
+        </button>
+
+        <button onclick="openModal('cheatsheet-modal')" class="px-3 py-1.5 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs font-semibold transition-colors">
+          บัตรสรุปเนื้อหาก่อนสอบ
+        </button>
+
+        <button id="unlock-all-btn" onclick="toggleUnlockAll()" class="px-3 py-1.5 bg-white hover:bg-ink-100 text-ink-950 border border-ink-400 text-xs font-semibold transition-colors">
+          <span id="unlock-text">โหมดเปิดดูทุกบทเรียน: ปิด</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Notification Banner (Strictly Monochrome, Zero Emoji) -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-ink-950 text-white px-4 py-3 border-2 border-white shadow-lg">
+    <div class="flex items-start justify-between gap-4">
+      <div>
+        <div class="text-[11px] font-mono uppercase tracking-wider text-ink-300">[แจ้งเตือนระบบ]</div>
+        <div id="toast-msg" class="text-sm font-medium mt-0.5">ข้อความแจ้งเตือน</div>
+      </div>
+      <button onclick="hideToast()" class="text-xs font-mono border border-ink-500 px-2 py-0.5 hover:bg-white hover:text-ink-950">
+        ปิด
+      </button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6">
+
+    <!-- VIEW 1: CURRICULUM SYLLABUS & PROGRESSION MAP -->
+    <section id="view-map" class="space-y-6">
+      <!-- Formal Overview Block -->
+      <div class="border-2 border-ink-950 bg-ink-50 p-5 sm:p-7">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+          <div class="lg:col-span-8 space-y-3">
+            <div class="inline-block px-2.5 py-1 bg-ink-950 text-white text-xs font-mono">
+              เอกสารประกอบการเรียนรู้เชิงโต้ตอบ | หน่วยการเรียนรู้ที่ 1 และ 2 (ภาษา C)
+            </div>
+            <h2 class="text-xl sm:text-2xl font-bold text-ink-950 leading-snug">
+              โครงสร้างโปรแกรม ตัวแปร การรับ-แสดงผล ตัวดำเนินการ และคำสั่งควบคุมเงื่อนไข
+            </h2>
+            <p class="text-sm sm:text-base text-ink-800 leading-relaxed">
+              ระบบการเรียนรู้แบบไต่ระดับทีละบทเรียน: <strong>ขั้นที่ 1</strong> ศึกษาเนื้อหาและตารางสรุปพร้อมเปรียบเทียบข้อผิดพลาดที่พบบ่อย <strong>ขั้นที่ 2</strong> ซักถามข้อสงสัยกับผู้ช่วยสอนประจำบทเรียนจนกว่าจะเข้าใจ และ <strong>ขั้นที่ 3</strong> ทำแบบทดสอบเชิงพารามิเตอร์แบบผสมผสาน (เช่น ชุด 10 ข้อ ประกอบด้วย <strong>ข้อสอบปรนัย 7 ข้อ</strong> และ <strong>ข้อสอบเขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรกพร้อมระบุตัวอย่าง Input / Output ชัดเจน 3 ข้อ</strong>) หากผิดระบบจะสุ่มโจทย์ข้อใหม่ที่ไม่ซ้ำเดิมเฉพาะข้อที่พลาดจนกว่าจะผ่านครบทุกข้อ
+            </p>
+            <div class="pt-2 flex flex-wrap items-center gap-3">
+              <button onclick="continueCurrentStage()" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white text-sm font-semibold border border-ink-950 transition-colors">
+                เข้าสู่บทเรียนปัจจุบัน
+              </button>
+              <button onclick="openModal('samples-modal')" class="px-4 py-2.5 bg-white hover:bg-ink-100 text-ink-950 text-sm font-semibold border border-ink-950 transition-colors">
+                ดูตัวอย่างโจทย์ 5 ข้อของแต่ละหัวข้อ
+              </button>
+              <button onclick="openModal('reset-modal')" class="px-3.5 py-2.5 bg-white hover:bg-ink-100 text-ink-700 text-xs font-semibold border border-ink-300 transition-colors">
+                ล้างประวัติการเรียนทั้งหมด
+              </button>
+            </div>
+          </div>
+
+          <!-- Parametric Generator Stats Box -->
+          <div class="lg:col-span-4 bg-white border border-ink-950 p-4 space-y-2.5">
+            <div class="flex items-center justify-between border-b border-ink-200 pb-1.5">
+              <span class="text-xs font-mono font-bold uppercase tracking-wider">สถิติคลังโจทย์เชิงพารามิเตอร์จริง</span>
+              <button onclick="openModal('math-proof-modal')" class="text-[11px] font-mono font-bold underline text-ink-950 hover:text-ink-600">
+                ดูสูตรคำนวณจริง
+              </button>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="text-ink-700">รูปแบบโจทย์จริงทั้งหมด:</span>
+              <span id="stat-total-combos" class="font-mono font-bold">199,407,856 ข้อ</span>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="text-ink-700">โจทย์ที่เคยทำผ่านแล้ว:</span>
+              <span id="stat-passed-unique" class="font-mono font-bold">0 ข้อ</span>
+            </div>
+            <div class="flex justify-between text-xs sm:text-sm">
+              <span class="text-ink-700">ประวัติโจทย์ที่กันซ้ำ (Hash):</span>
+              <span id="stat-seen-hashes" class="font-mono font-bold">0 รายการ</span>
+            </div>
+            <div class="pt-1 border-t border-ink-200 text-[11px] text-ink-500 leading-normal">
+              หมายเหตุ: ทุกพารามิเตอร์ในรหัสโจทย์จะเปลี่ยนชื่อตัวแปร ค่าตัวเลข ตัวดำเนินการ ผลลัพธ์ Output และคำตอบจริง และกันซ้ำด้วย Signature Hash
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Overall Progress Bar -->
+      <div class="border border-ink-950 bg-white p-4">
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-2 text-xs sm:text-sm">
+          <span class="font-bold text-ink-950">ความก้าวหน้าตามแผนการเรียนทั้งหมด</span>
+          <span id="map-progress-text" class="font-mono font-semibold text-ink-800">ผ่านแล้ว 0 จาก 9 บทเรียน (0%)</span>
+        </div>
+        <div class="w-full h-3 bg-ink-100 border border-ink-950 overflow-hidden">
+          <div id="map-progress-bar" class="h-full bg-ink-950 transition-all duration-300" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Curriculum Grid -->
+      <div id="stages-grid" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+        <!-- Rendered by JS -->
+      </div>
+    </section>
+
+    <!-- VIEW 2: STAGE WORKSPACE (STEP 1: LESSON -> STEP 2: TUTOR BOT -> STEP 3: PARAMETRIC QUIZ) -->
+    <section id="view-stage" class="hidden space-y-5">
+      <!-- Stage Header & 3-Step Switcher -->
+      <div class="border-2 border-ink-950 bg-white p-4 sm:p-5 flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+        <div class="flex flex-col sm:flex-row sm:items-center gap-3">
+          <button onclick="goHome()" class="px-3.5 py-2 bg-white hover:bg-ink-100 text-ink-950 border border-ink-950 text-xs font-bold self-start sm:self-auto">
+            &larr; กลับสู่สารบัญบทเรียน
+          </button>
+          <div>
+            <div class="flex flex-wrap items-center gap-2 text-xs font-mono">
+              <span id="stage-badge" class="px-2 py-0.5 bg-ink-950 text-white font-bold">บทที่ 0</span>
+              <span id="stage-xp-badge" class="px-2 py-0.5 bg-ink-100 border border-ink-300 text-ink-950 font-semibold">+50 คะแนน</span>
+              <span id="stage-combo-badge" class="px-2 py-0.5 bg-ink-100 border border-ink-300 text-ink-700">คลังโจทย์สุ่ม: 2,850,720 รูปแบบ</span>
+            </div>
+            <h2 id="stage-title" class="text-lg sm:text-xl font-bold text-ink-950 mt-1">
+              ชื่อบทเรียน
+            </h2>
+          </div>
+        </div>
+
+        <!-- 3-Step Navigation Tabs -->
+        <div class="flex flex-wrap items-center gap-1.5 bg-ink-100 p-1.5 border border-ink-950 self-start xl:self-auto">
+          <button id="tab-learn" onclick="switchStageStep('learn')" class="px-3 py-2 text-xs sm:text-sm font-bold bg-ink-950 text-white transition-colors">
+            ขั้นที่ 1: เนื้อหาบทเรียน
+          </button>
+          <button id="tab-tutor" onclick="switchStageStep('tutor')" class="px-3 py-2 text-xs sm:text-sm font-bold bg-white text-ink-950 hover:bg-ink-200 transition-colors">
+            ขั้นที่ 2: ผู้ช่วยสอนถาม-ตอบ
+          </button>
+          <button id="tab-quiz" onclick="switchStageStep('quiz')" class="px-3 py-2 text-xs sm:text-sm font-bold bg-white text-ink-950 hover:bg-ink-200 transition-colors">
+            ขั้นที่ 3: แบบทดสอบ (<span id="quiz-count-label">10</span> ข้อ)
+          </button>
+        </div>
+      </div>
+
+      <!-- STEP 1: LESSON CONTENT -->
+      <div id="step-learn-container" class="space-y-5">
+        <div id="lesson-content-area" class="space-y-5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Progression & Custom Question Count Footer -->
+        <div class="border-2 border-ink-950 bg-ink-50 p-5 space-y-4">
+          <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div class="space-y-1">
+              <h4 class="font-bold text-base text-ink-950">ขั้นตอนถัดไป: กำหนดจำนวนข้อสอบและจำนวนข้อเขียนโค้ดเอง</h4>
+              <p id="quiz-breakdown-desc" class="text-xs sm:text-sm text-ink-700">
+                ค่ามาตรฐานคือ <strong>รวม 10 ข้อ</strong> (ประกอบด้วย <strong>ปรนัย 7 ข้อ + เขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรก 3 ข้อ</strong>) ท่านสามารถกำหนดจำนวนข้อทั้งหมดและจำนวนข้อเขียนโค้ดเองได้ด้านขวา
+              </p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5 bg-white border border-ink-950 p-3 shrink-0">
+              <div class="flex items-center gap-1.5">
+                <label for="custom-quiz-count-preset" class="text-xs font-bold text-ink-950">ชุดมาตรฐาน:</label>
+                <select id="custom-quiz-count-preset" onchange="syncQuizCountInput(this.value)" class="px-2 py-1.5 border border-ink-950 bg-white text-xs font-mono font-bold text-ink-950">
+                  <option value="10" selected>10 ข้อ (เขียนโค้ด 3)</option>
+                  <option value="5">5 ข้อ (เขียนโค้ด 2)</option>
+                  <option value="15">15 ข้อ (เขียนโค้ด 5)</option>
+                  <option value="20">20 ข้อ (เขียนโค้ด 6)</option>
+                  <option value="custom">กำหนดเอง</option>
+                </select>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="custom-quiz-count" class="text-xs font-bold text-ink-950">รวมทั้งหมด:</label>
+                <input
+                  id="custom-quiz-count"
+                  type="number"
+                  min="1"
+                  max="100"
+                  value="10"
+                  oninput="handleTotalCountChange()"
+                  class="w-16 px-2 py-1.5 border border-ink-950 bg-ink-50 text-xs font-mono font-bold text-ink-950 text-center"
+                  title="ระบุจำนวนข้อทดสอบทั้งหมด (1-100 ข้อ)"
+                />
+                <span class="text-xs font-mono text-ink-600">ข้อ</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <label for="custom-code-count" class="text-xs font-bold text-ink-950">เขียนโค้ดเอง:</label>
+                <input
+                  id="custom-code-count"
+                  type="number"
+                  min="0"
+                  max="100"
+                  value="3"
+                  oninput="handleCodeCountChange()"
+                  class="w-16 px-2 py-1.5 border border-ink-950 bg-ink-50 text-xs font-mono font-bold text-ink-950 text-center"
+                  title="ระบุจำนวนข้อที่ต้องเขียนโค้ดเองตั้งแต่บรรทัดแรก"
+                />
+                <span class="text-xs font-mono text-ink-600">ข้อ</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2.5 pt-2 border-t border-ink-300">
+            <button onclick="openModal('custom-code-task-modal')" class="px-4 py-2.5 bg-white hover:bg-ink-950 hover:text-white text-ink-950 border border-ink-950 text-xs sm:text-sm font-bold transition-colors">
+              + สร้างโจทย์กำหนด Output เอง (Custom Task)
+            </button>
+            <div class="flex flex-wrap items-center gap-2.5">
+              <button onclick="switchStageStep('tutor')" class="px-4 py-2.5 bg-white hover:bg-ink-100 text-ink-950 border border-ink-950 text-xs sm:text-sm font-bold">
+                ขั้นที่ 2: ซักถามผู้ช่วยสอน AI
+              </button>
+              <button onclick="startStageQuiz()" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs sm:text-sm font-bold">
+                ขั้นที่ 3: ยืนยันความเข้าใจและเริ่มทำแบบทดสอบ &rarr;
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: AI TUTOR BOT (DEDICATED FORMAL Q&A WORKSPACE) -->
+      <div id="step-tutor-container" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+        <!-- Left 4 Cols: Study Guide & Quick Questions -->
+        <div class="lg:col-span-4 border border-ink-950 bg-ink-50 p-4 sm:p-5 space-y-4">
+          <div class="border-b border-ink-300 pb-3">
+            <div class="text-xs font-mono uppercase text-ink-500">[คู่มือการซักถาม]</div>
+            <h3 class="text-base font-bold text-ink-950 mt-0.5">หัวข้อคำถามแนะนำประจำบทเรียน</h3>
+            <p class="text-xs text-ink-700 mt-1">
+              คลิกเลือกคำถามด้านล่าง หรือพิมพ์คำถามของท่านลงในช่องข้อความด้านขวา เพื่อขอคำอธิบายเพิ่มเติมหรือให้ช่วยไล่ลำดับการทำงานของโค้ดทีละบรรทัด
+            </p>
+          </div>
+
+          <div id="bot-quick-prompts" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+
+          <div class="pt-3 border-t border-ink-300 space-y-2">
+            <div class="text-xs font-bold text-ink-950">เมื่อทำความเข้าใจเนื้อหาครบถ้วนแล้ว:</div>
+            <button onclick="startStageQuiz()" class="w-full py-2.5 px-4 bg-ink-950 hover:bg-ink-800 text-white text-xs sm:text-sm font-bold border border-ink-950">
+              ยืนยันความเข้าใจและเริ่มทำแบบทดสอบ &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- Right 8 Cols: Formal Chat Terminal -->
+        <div class="lg:col-span-8 border-2 border-ink-950 bg-white flex flex-col h-[560px]">
+          <div class="px-4 py-3 bg-ink-950 text-white flex items-center justify-between">
+            <div>
+              <h3 class="text-sm font-bold">ระบบผู้ช่วยสอนอัตโนมัติ (รายวิชา 308-131 Basic Programming)</h3>
+              <p class="text-xs text-ink-300">สถานะ: พร้อมตอบคำถามและอธิบายหลักการเขียนโปรแกรมภาษา C</p>
+            </div>
+            <button onclick="clearBotChat()" class="px-2.5 py-1 bg-white text-ink-950 text-xs font-bold hover:bg-ink-200">
+              ล้างประวัติสนทนา
+            </button>
+          </div>
+
+          <div id="bot-messages" class="flex-1 overflow-y-auto p-4 space-y-4 text-sm bg-white">
+            <!-- Messages rendered here -->
+          </div>
+
+          <form onsubmit="handleBotSubmit(event)" class="p-3 bg-ink-50 border-t border-ink-950 flex items-center gap-2">
+            <input
+              id="bot-input"
+              type="text"
+              placeholder="พิมพ์คำถามของท่านที่นี่ เช่น อธิบายความแตกต่างระหว่าง = และ == ในภาษา C..."
+              class="flex-1 px-3.5 py-2.5 bg-white border border-ink-950 text-sm text-ink-950 focus:outline-none focus:ring-2 focus:ring-ink-950"
+              autocomplete="off"
+            />
+            <button
+              type="submit"
+              id="bot-send-btn"
+              class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white font-bold text-sm border border-ink-950 shrink-0"
+            >
+              ส่งคำถาม
+            </button>
+          </form>
+        </div>
+      </div>
+
+      <!-- STEP 3: PARAMETRIC QUIZ ARENA -->
+      <div id="step-quiz-container" class="hidden max-w-4xl mx-auto space-y-5">
+        <!-- Quiz Progress Bar -->
+        <div class="border border-ink-950 bg-ink-50 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="quiz-round-badge" class="px-2.5 py-1 bg-ink-950 text-white text-xs font-mono font-bold">
+                รอบการทดสอบที่ 1
+              </span>
+              <span id="quiz-progress-label" class="text-sm font-bold text-ink-950">
+                ข้อที่ 1 จาก 10
+              </span>
+            </div>
+            <button onclick="switchStageStep('learn')" class="text-xs font-bold underline text-ink-800 hover:text-ink-950">
+              กลับไปทบทวนเนื้อหาบทเรียน
+            </button>
+          </div>
+          <div id="quiz-dots" class="grid grid-cols-10 gap-1.5">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <!-- Question Card -->
+        <div id="quiz-question-card" class="border-2 border-ink-950 bg-white p-5 sm:p-7 space-y-5">
+          <!-- Rendered dynamically -->
+        </div>
+
+        <!-- Round Summary Card -->
+        <div id="quiz-summary-card" class="hidden border-2 border-ink-950 bg-white p-6 sm:p-8 space-y-6">
+          <!-- Rendered dynamically -->
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="border-t border-ink-300 bg-ink-50 py-4 px-4 sm:px-6 text-xs text-ink-600">
+    <div class="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div>เอกสารประกอบการเรียนรายวิชา 308-131 Basic Programming (หลักสูตร ICT)</div>
+      <div class="font-mono">ระบบสร้างโจทย์เชิงพารามิเตอร์อัตโนมัติ (เวอร์ชันทางการ)</div>
+    </div>
+  </footer>
+
+  <!-- MODAL 1: SAMPLE 5 QUESTIONS PER TOPIC -->
+  <div id="samples-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] border-2 border-ink-950 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ink-950 text-white flex items-center justify-between gap-3">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">คลังตัวอย่างโจทย์ 5 ข้อของแต่ละหัวข้อ (พร้อมเฉลยและคำอธิบาย)</h3>
+          <p class="text-xs text-ink-300">สร้างจากเอนจินเชิงพารามิเตอร์ สามารถกดปุ่ม "สุ่มชุดตัวอย่างใหม่" เพื่อดูโจทย์รูปแบบอื่นได้ไม่จำกัด</p>
+        </div>
+        <button onclick="closeModal('samples-modal')" class="px-3 py-1.5 bg-white text-ink-950 text-xs font-bold hover:bg-ink-200">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+
+      <!-- Topic Selector -->
+      <div id="sample-topic-tabs" class="px-4 py-2.5 bg-ink-100 border-b border-ink-950 flex gap-1.5 overflow-x-auto">
+        <!-- Rendered dynamically -->
+      </div>
+
+      <!-- Toolbar inside Modal -->
+      <div class="px-5 py-2.5 bg-ink-50 border-b border-ink-300 flex items-center justify-between gap-2">
+        <span id="sample-topic-heading" class="text-xs sm:text-sm font-bold text-ink-950">หัวข้อที่เลือก</span>
+        <button onclick="regenerateSampleSet()" class="px-3 py-1.5 bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold">
+          สุ่มชุดตัวอย่างใหม่ 5 ข้อ
+        </button>
+      </div>
+
+      <div id="sample-questions-list" class="flex-1 overflow-y-auto p-5 space-y-4 text-sm">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: CHEAT SHEET (บัตรสรุปเนื้อหาก่อนสอบ) -->
+  <div id="cheatsheet-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] border-2 border-ink-950 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ink-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">บัตรสรุปเนื้อหาก่อนสอบ (ภาคผนวก ข: รายวิชา 308-131 Basic Programming)</h3>
+          <p class="text-xs text-ink-300">สรุปกฎไวยากรณ์ภาษา C ตารางชนิดข้อมูล และรายการตรวจสอบโค้ด 8 ข้อก่อนส่งงาน</p>
+        </div>
+        <button onclick="closeModal('cheatsheet-modal')" class="px-3 py-1.5 bg-white text-ink-950 text-xs font-bold hover:bg-ink-200">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5 text-sm">
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="p-4 bg-ink-50 border border-ink-950 space-y-2">
+            <h4 class="font-bold text-ink-950 border-b border-ink-300 pb-1">1. ลำดับขั้นตอนการทำงานของโปรแกรมภาษา C</h4>
+            <p><strong>Write</strong> (เขียนรหัสต้นฉบับลงไฟล์ <code>.c</code>) &rarr; <strong>Compile</strong> (ตัวแปลภาษาตรวจสอบไวยากรณ์ หากผิดพลาดจะหยุดและแจ้ง <em>Compile Error</em>) &rarr; <strong>Run</strong> (ประมวลผลคำสั่งจากบนลงล่าง หากผลลัพธ์ผิดจากวัตถุประสงค์เรียกว่า <em>Logic Error</em>)</p>
+          </div>
+          <div class="p-4 bg-ink-50 border border-ink-950 space-y-2">
+            <h4 class="font-bold text-ink-950 border-b border-ink-300 pb-1">2. ชนิดข้อมูลและรหัสควบคุมรูปแบบ (Placeholder)</h4>
+            <ul class="space-y-1">
+              <li>&bull; <code>int</code> &rarr; <code>%d</code> (จำนวนเต็ม เช่น 19, -5)</li>
+              <li>&bull; <code>float</code> &rarr; <code>%f</code> หรือ <code>%.2f</code> (เลขทศนิยม)</li>
+              <li>&bull; <code>double</code> &rarr; <code>%lf</code> (เลขทศนิยมความละเอียดสูง)</li>
+              <li>&bull; <code>char</code> &rarr; <code>%c</code> (อักขระเดี่ยว ครอบด้วยเครื่องหมาย <code>'...'</code>)</li>
+            </ul>
+          </div>
+          <div class="p-4 bg-ink-50 border border-ink-950 space-y-2">
+            <h4 class="font-bold text-ink-950 border-b border-ink-300 pb-1">3. หลักเกณฑ์คำสั่งเงื่อนไข (if / else if)</h4>
+            <ul class="space-y-1">
+              <li>&bull; ในภาษา C ค่า <code>0</code> หมายถึง <strong>เท็จ (False)</strong> ส่วนค่าอื่นที่ไม่ใช่ 0 หมายถึง <strong>จริง (True)</strong></li>
+              <li>&bull; <code>==</code> ใช้เปรียบเทียบความเท่ากัน ส่วน <code>=</code> ใช้กำหนดค่า</li>
+              <li>&bull; เงื่อนไขช่วงตัวเลขต้องเชื่อมด้วย <code>&amp;&amp;</code> เช่น <code>x &gt; 10 &amp;&amp; x &lt; 20</code></li>
+              <li>&bull; <strong>ห้ามใส่เครื่องหมาย <code>;</code></strong> ต่อท้ายวงเล็บของ <code>if (...)</code></li>
+              <li>&bull; <code>else</code> ห้ามมีเงื่อนไขกำกับ หากมีเงื่อนไขต้องใช้ <code>else if</code></li>
+              <li>&bull; <code>else if</code> ต้องเรียงลำดับเงื่อนไขที่เข้มงวดที่สุดขึ้นก่อนเสมอ</li>
+            </ul>
+          </div>
+          <div class="p-4 bg-ink-50 border border-ink-950 space-y-2">
+            <h4 class="font-bold text-ink-950 border-b border-ink-300 pb-1">4. หลักเกณฑ์คำสั่งเลือกกรณี (switch)</h4>
+            <ul class="space-y-1">
+              <li>&bull; ใช้ได้เฉพาะกับนิพจน์ชนิด <code>int</code> หรือ <code>char</code> เท่านั้น</li>
+              <li>&bull; หลังคำสั่ง <code>case</code> ต้องเป็นค่าคงที่เดี่ยว (เช่น <code>case 1:</code>, <code>case 'A':</code>) ห้ามใช้เงื่อนไขช่วง</li>
+              <li>&bull; จบแต่ละกรณีด้วย <code>break;</code> เสมอ มิฉะนั้นจะเกิด <em>Fall-through</em> ไหลลงไปทำกรณีถัดไป</li>
+              <li>&bull; <code>default:</code> จะทำงานเมื่อค่าไม่ตรงกับ <code>case</code> ใดเลย</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="p-4 bg-white border-2 border-ink-950">
+          <h4 class="font-bold text-ink-950 text-base mb-2">รายการตรวจสอบความถูกต้อง 8 ประการก่อนส่งโค้ด</h4>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs sm:text-sm">
+            <div>1. ทุกคำสั่งจบด้วยเครื่องหมายเซมิโคลอน (<code>;</code>) ครบถ้วน</div>
+            <div>2. เครื่องหมายปีกกาเปิดและปิด (<code>{ }</code>) ครบคู่</div>
+            <div>3. ตัวแปรสะสมค่ามีการกำหนดค่าเริ่มต้นเสมอ (เช่น <code>sum = 0;</code>)</div>
+            <div>4. คำสั่ง <code>scanf</code> ใส่เครื่องหมาย <code>&amp;</code> หน้าชื่อตัวแปร</div>
+            <div>5. รหัสควบคุมรูปแบบใน <code>printf</code> ตรงกับชนิดข้อมูล</div>
+            <div>6. การหาร <code>int / int</code> จะตัดเศษทศนิยมทิ้งเสมอ</div>
+            <div>7. การเปรียบเทียบความเท่ากันใช้ <code>==</code> ไม่ใช่ <code>=</code></div>
+            <div>8. ไม่มี <code>;</code> หลัง <code>if</code> และทุก <code>case</code> มี <code>break;</code></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 3: CONFIRM RESET -->
+  <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-md border-2 border-ink-950 p-6 space-y-4">
+      <div class="text-xs font-mono uppercase text-ink-500">[คำเตือนการจัดการข้อมูล]</div>
+      <h3 class="text-lg font-bold text-ink-950">ยืนยันการล้างประวัติการเรียนทั้งหมด?</h3>
+      <p class="text-sm text-ink-700 leading-relaxed">
+        คะแนนสะสม บทเรียนที่ปลดล็อก และประวัติรหัสโครงสร้างโจทย์ (Signature Hash) ที่เคยทำไปแล้วจะถูกลบออกทั้งหมดเพื่อเริ่มต้นใหม่ ท่านต้องการดำเนินการต่อหรือไม่?
+      </p>
+      <div class="flex justify-end gap-2 pt-2">
+        <button onclick="closeModal('reset-modal')" class="px-4 py-2 bg-white hover:bg-ink-100 border border-ink-950 text-xs font-bold">ยกเลิก</button>
+        <button onclick="executeResetProgress()" class="px-4 py-2 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs font-bold">ยืนยันล้างประวัติ</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 4: COMBINATORIAL MATH PROOF MODAL -->
+  <div id="math-proof-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-4xl max-h-[90vh] border-2 border-ink-950 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ink-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">ตารางพิสูจน์จำนวนรูปแบบโจทย์จริงของแต่ละบทเรียน (Combinatorial Space)</h3>
+          <p class="text-xs text-ink-300">คำนวณจากผลคูณของพารามิเตอร์ที่เปลี่ยนแปลงโค้ดและคำตอบจริงในแต่ละแม่แบบ</p>
+        </div>
+        <button onclick="closeModal('math-proof-modal')" class="px-3 py-1.5 bg-white text-ink-950 text-xs font-bold hover:bg-ink-200">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+      <div id="math-proof-body" class="flex-1 overflow-y-auto p-5 text-xs sm:text-sm space-y-4">
+        <!-- Rendered dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 5: STUDENT PROFILE & MULTI-USER ISOLATION MODAL -->
+  <div id="profile-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-2xl max-h-[90vh] border-2 border-ink-950 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ink-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">ระบบจัดการบัญชีผู้เรียนแยกอิสระ (ป้องกันประวัติปะปนกัน)</h3>
+          <p class="text-xs text-ink-300">รองรับการใช้งานร่วมกันบน GitHub Pages และเครื่องคอมพิวเตอร์ห้องปฏิบัติการ</p>
+        </div>
+        <button onclick="closeModal('profile-modal')" class="px-3 py-1.5 bg-white text-ink-950 text-xs font-bold hover:bg-ink-200">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+      <div class="flex-1 overflow-y-auto p-5 space-y-5 text-xs sm:text-sm">
+        <div class="p-4 bg-ink-50 border border-ink-950 space-y-2">
+          <div class="font-mono text-xs text-ink-500">[บัญชีผู้เรียนที่กำลังใช้งานอยู่]</div>
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <div id="modal-active-profile-title" class="text-base font-bold text-ink-950">ผู้เรียนทั่วไป (DEFAULT)</div>
+              <div id="modal-active-profile-link" class="text-[11px] font-mono text-ink-600 break-all mt-0.5"></div>
+            </div>
+            <button type="button" onclick="copyStudentDirectLink()" class="px-3 py-1.5 bg-white hover:bg-ink-100 border border-ink-950 text-xs font-bold">
+              คัดลอกลิงก์ส่วนตัวของรหัสนี้
+            </button>
+          </div>
+        </div>
+
+        <form onsubmit="handleCreateOrSwitchProfile(event)" class="p-4 bg-white border border-ink-950 space-y-3">
+          <div class="font-bold text-ink-950">1. เข้าสู่ระบบด้วยรหัสนักศึกษา หรือสร้างบัญชีผู้เรียนใหม่</div>
+          <p class="text-xs text-ink-700">
+            แต่ละรหัสนักศึกษาจะมีฐานข้อมูลคะแนน บทเรียนที่ผ่าน และประวัติโจทย์ที่ทำไปแล้วแยกขาดจากผู้อื่นโดยสมบูรณ์
+          </p>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <input
+              id="input-student-id"
+              type="text"
+              required
+              placeholder="รหัสนักศึกษา เช่น 6710210123"
+              class="px-3 py-2 border border-ink-950 text-xs sm:text-sm font-mono focus:outline-none"
+            />
+            <input
+              id="input-student-name"
+              type="text"
+              placeholder="ชื่อ-สกุล (ไม่บังคับ)"
+              class="px-3 py-2 border border-ink-950 text-xs sm:text-sm focus:outline-none"
+            />
+          </div>
+          <div class="flex justify-end">
+            <button type="submit" class="px-4 py-2 bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold">
+              เปิดใช้งาน / สลับไปยังรหัสนี้
+            </button>
+          </div>
+        </form>
+
+        <div class="space-y-2">
+          <div class="font-bold text-ink-950">2. รายชื่อบัญชีผู้เรียนที่บันทึกไว้ในอุปกรณ์นี้</div>
+          <div id="saved-profiles-list" class="space-y-2">
+            <!-- Rendered dynamically -->
+          </div>
+        </div>
+
+        <div class="p-4 bg-ink-50 border border-ink-400 space-y-2.5">
+          <div class="font-bold text-ink-950">3. ย้ายประวัติการเรียนข้ามอุปกรณ์ (Export / Import รหัสสำรองข้อมูล)</div>
+          <p class="text-xs text-ink-700">
+            หากเปลี่ยนจากโทรศัพท์มือถือไปใช้งานบน iPad หรือคอมพิวเตอร์เครื่องอื่น สามารถคัดลอกรหัสสำรองข้อมูลไปวางเพื่อกู้คืนความก้าวหน้าได้ทันที
+          </p>
+          <div class="flex flex-wrap gap-2">
+            <button type="button" onclick="exportCurrentProfileCode()" class="px-3 py-1.5 bg-white hover:bg-ink-100 border border-ink-950 text-xs font-bold">
+              สร้างและคัดลอกรหัสสำรองข้อมูล
+            </button>
+            <button type="button" onclick="toggleImportBox()" class="px-3 py-1.5 bg-white hover:bg-ink-100 border border-ink-950 text-xs font-bold">
+              นำเข้ารหัสสำรองข้อมูล
+            </button>
+          </div>
+          <div id="import-profile-box" class="hidden pt-2 space-y-2">
+            <textarea id="import-code-textarea" rows="3" placeholder="วางรหัสสำรองข้อมูลที่นี่..." class="w-full p-2 border border-ink-950 font-mono text-xs"></textarea>
+            <button type="button" onclick="importProfileFromCode()" class="px-4 py-1.5 bg-ink-950 text-white text-xs font-bold">
+              ยืนยันนำเข้าข้อมูล
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 6: CUSTOM CODING TASK MODAL -->
+  <div id="custom-code-task-modal" class="hidden fixed inset-0 z-50 bg-black/70 flex items-center justify-center p-3 sm:p-6">
+    <div class="bg-white w-full max-w-2xl border-2 border-ink-950 flex flex-col overflow-hidden">
+      <div class="px-5 py-4 bg-ink-950 text-white flex items-center justify-between">
+        <div>
+          <h3 class="text-base sm:text-lg font-bold">สร้างโจทย์เขียนโค้ดภาษา C พร้อมระบุ Input / Output เอง</h3>
+          <p class="text-xs text-ink-300">ระบุโจทย์และผลลัพธ์ Output ที่ต้องการ ระบบจะเปิดพื้นที่เขียนโค้ดหน้ากระดาษเปล่าและตรวจไวยากรณ์รายบรรทัดให้</p>
+        </div>
+        <button onclick="closeModal('custom-code-task-modal')" class="px-3 py-1.5 bg-white text-ink-950 text-xs font-bold hover:bg-ink-200">
+          ปิดหน้าต่าง
+        </button>
+      </div>
+      <form onsubmit="startCustomDefinedCodingTask(event)" class="p-5 space-y-4 text-xs sm:text-sm">
+        <div class="space-y-1.5">
+          <label for="custom-task-prompt-input" class="font-bold text-ink-950 block">ข้อกำหนดโจทย์โปรแกรมภาษา C:</label>
+          <textarea
+            id="custom-task-prompt-input"
+            rows="3"
+            required
+            placeholder="ตัวอย่าง: ประกาศตัวแปร int a = 4; int b = a; a = 9; แล้วแสดงค่า a และ b คั่นด้วยช่องว่าง"
+            class="w-full p-3 border border-ink-950 bg-ink-50 text-ink-950 focus:bg-white focus:outline-none leading-relaxed"
+          ></textarea>
+        </div>
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="space-y-1.5">
+            <label for="custom-task-input-sample" class="font-bold text-ink-950 block">ตัวอย่างข้อมูลนำเข้า (Sample Input):</label>
+            <input
+              id="custom-task-input-sample"
+              type="text"
+              placeholder="เช่น ไม่มี หรือ 9 4"
+              class="w-full px-3 py-2 border border-ink-950 bg-ink-50 font-mono text-xs"
+            />
+          </div>
+          <div class="space-y-1.5">
+            <label for="custom-task-output-sample" class="font-bold text-ink-950 block">ผลลัพธ์ที่คาดหวัง (Expected Output):</label>
+            <input
+              id="custom-task-output-sample"
+              type="text"
+              required
+              placeholder="เช่น 9    4"
+              class="w-full px-3 py-2 border border-ink-950 bg-ink-50 font-mono text-xs"
+            />
+          </div>
+        </div>
+        <div class="space-y-1.5">
+          <label for="custom-task-lines-count" class="font-bold text-ink-950 block">จำนวนบรรทัดเริ่มต้นในหน้ากระดาษเขียนโค้ด:</label>
+          <input
+            id="custom-task-lines-count"
+            type="number"
+            min="3"
+            max="30"
+            value="8"
+            class="w-24 px-3 py-1.5 border border-ink-950 bg-white font-mono text-xs font-bold text-center"
+          />
+        </div>
+        <div class="flex flex-wrap justify-between items-center gap-2 pt-2 border-t border-ink-300">
+          <button type="button" onclick="fillSampleCustomTaskPrompt()" class="px-3 py-2 bg-white hover:bg-ink-100 border border-ink-950 text-xs font-bold">
+            ใส่ตัวอย่างโจทย์ (Output: 9 4)
+          </button>
+          <button type="submit" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white text-xs sm:text-sm font-bold">
+            เปิดหน้ากระดาษเขียนโค้ดตามโจทย์นี้ &rarr;
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. CURRICULUM DATA (TRANSLATED & ADAPTED FROM 308-131 SLIDES & WORKBOOK)
+    // =========================================================================
+    const STAGES = [
+      {
+        id: 0,
+        badge: "บทที่ 0",
+        title: "โครงสร้างโปรแกรมภาษา C และขั้นตอนการคอมไพล์",
+        subtitle: "ลำดับขั้น Write -> Compile -> Run โครงสร้างพื้นฐาน และความแตกต่างระหว่าง Compile Error กับ Logic Error",
+        xp: 50,
+        quizCount: 10,
+        comboCount: 2850720,
+        comboDisplay: "2,850,720 รูปแบบจริง",
+        comboFormula: "แม่แบบโครงสร้าง x 40 ข้อความ x 24 ชื่อตัวแปร x 90 ค่าตัวเลข x รูปแบบเขียนโค้ดแสดง Output",
+        goals: [
+          "อธิบายลำดับการทำงานของโปรแกรมภาษา C ตั้งแต่ Write -> Compile -> Run ได้ถูกต้อง",
+          "เขียนโครงสร้างพื้นฐานของโปรแกรมภาษา C (#include <stdio.h>, int main(), { }, return 0;) ได้ครบถ้วน",
+          "จำแนกความแตกต่างระหว่าง Compile Error (ข้อผิดพลาดทางไวยากรณ์) และ Logic Error (ข้อผิดพลาดทางตรรกะ) ได้"
+        ],
+        conceptHtml: `
+          <div class="space-y-4">
+            <p>โค้ดภาษา C ที่ผู้เขียนพิมพ์ลงในไฟล์ <code>.c</code> จะยังไม่สามารถทำงานได้ทันที แต่ต้องผ่านกระบวนการ 3 ขั้นตอนตามลำดับ ดังตารางต่อไปนี้:</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse border border-ink-950 text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-ink-950 text-white">
+                    <th class="p-2.5 border border-ink-700">ขั้นตอน</th>
+                    <th class="p-2.5 border border-ink-700">กระบวนการทำงาน</th>
+                    <th class="p-2.5 border border-ink-700">ผลกระทบเมื่อเกิดข้อผิดพลาด</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">1. Write</td>
+                    <td class="p-2.5 border border-ink-300">พิมพ์รหัสต้นฉบับ (Source Code) ลงในไฟล์นามสกุล <code>.c</code></td>
+                    <td class="p-2.5 border border-ink-300">-</td>
+                  </tr>
+                  <tr class="bg-ink-50">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">2. Compile</td>
+                    <td class="p-2.5 border border-ink-300">ตัวแปลภาษา (Compiler) แปลงโค้ดเป็นภาษาเครื่องและตรวจไวยากรณ์</td>
+                    <td class="p-2.5 border border-ink-300"><strong>Compile Error:</strong> หยุดทำงานทันทีและแจ้งหมายเลขบรรทัดที่ผิด</td>
+                  </tr>
+                  <tr class="bg-white">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">3. Run</td>
+                    <td class="p-2.5 border border-ink-300">หน่วยประมวลผลทำงานทีละคำสั่งจากบนลงล่าง</td>
+                    <td class="p-2.5 border border-ink-300"><strong>Logic Error:</strong> โปรแกรมทำงานจนจบโดยไม่มีแจ้งเตือน แต่ผลลัพธ์ผิด</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-4 bg-ink-50 border border-ink-950 space-y-2">
+              <div class="font-mono text-xs font-bold text-ink-950">[โครงสร้างโปรแกรมภาษา C ขั้นต่ำ]</div>
+              <pre class="font-mono text-xs sm:text-sm leading-relaxed overflow-x-auto">#include &lt;stdio.h&gt;
+
+int main() {
+    printf("Hello, World!\\n");
+    return 0;
+}</pre>
+              <ul class="text-xs sm:text-sm space-y-1 pt-1 text-ink-800">
+                <li>&bull; <code>#include &lt;stdio.h&gt;</code> : นำเข้าไลบรารีมาตรฐานสำหรับคำสั่ง <code>printf</code> และ <code>scanf</code></li>
+                <li>&bull; <code>int main()</code> : จุดเริ่มต้นการทำงานแรกสุดของทุกโปรแกรมภาษา C</li>
+                <li>&bull; <code>{ }</code> : เครื่องหมายปีกกาเปิดและปิดขอบเขตคำสั่ง ต้องมีครบคู่เสมอ</li>
+                <li>&bull; <code>return 0;</code> : แจ้งระบบปฏิบัติการว่าโปรแกรมสิ้นสุดการทำงานอย่างสมบูรณ์</li>
+              </ul>
+            </div>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "กฎข้อที่ 1: ทุกคำสั่งในภาษา C ต้องจบด้วยเครื่องหมายเซมิโคลอน (;)",
+            wrong: `printf("Hello")`,
+            right: `printf("Hello");`,
+            note: "หากลืมใส่เครื่องหมาย ; ท้ายคำสั่ง ตัวแปลภาษาจะแจ้ง Compile Error ทันที"
+          },
+          {
+            rule: "กฎข้อที่ 2: ภาษา C แยกแยะตัวพิมพ์เล็กและตัวพิมพ์ใหญ่ (Case-Sensitive)",
+            wrong: `Printf("Hello");`,
+            right: `printf("Hello");`,
+            note: "คำสั่งมาตรฐานต้องเขียนด้วยตัวพิมพ์เล็กทั้งหมด การใช้ตัวใหญ่จะเกิด Compile Error"
+          },
+          {
+            rule: "กฎข้อที่ 3: เครื่องหมายปีกกาเปิด { และปิด } ต้องมาเป็นคู่เสมอ",
+            wrong: `int main() {\n    printf("A");\n    return 0;`,
+            right: `int main() {\n    printf("A");\n    return 0;\n}`,
+            note: "หากเปิดปีกกาแล้วลืมปิด จะเกิด Compile Error ไม่สามารถสร้างไฟล์โปรแกรมได้"
+          }
+        ],
+        guessFirst: {
+          prompt: "วิเคราะห์โค้ดต่อไปนี้: โปรแกรมตั้งใจจะคำนวณผลบวกของ 15 + 5 แต่ผู้เขียนพิมพ์เครื่องหมายผิดเป็นลบ ข้อผิดพลาดนี้จัดเป็นประเภทใด?",
+          code: `#include <stdio.h>\nint main() {\n    printf("%d\\n", 15 - 5);\n    return 0;\n}`,
+          answer: "จัดเป็น Logic Error เพราะไวยากรณ์ภาษา C ถูกต้องทั้งหมด โปรแกรมคอมไพล์ผ่านและพิมพ์เลข 10 ออกมา แต่ผลลัพธ์ผิดจากความตั้งใจ (20)"
+        },
+        quickPrompts: [
+          "อธิบายความแตกต่างระหว่าง Compile Error และ Logic Error อย่างละเอียด",
+          "เหตุใดทุกโปรแกรมภาษา C จึงต้องมี #include <stdio.h> และ return 0;",
+          "หากพิมพ์ตัวอักษรพิมพ์ใหญ่ในคำสั่ง เช่น Printf หรือ INT จะเกิดผลอย่างไร"
+        ]
+      },
+      {
+        id: 1,
+        badge: "บทที่ 1",
+        title: "ตัวแปร ชนิดข้อมูล และการกำหนดค่า (=)",
+        subtitle: "การประกาศตัวแปร 4 ชนิดข้อมูลหลัก กฎการตั้งชื่อ ค่าขยะ (Garbage Value) และการคัดลอกค่าตัวแปร",
+        xp: 100,
+        quizCount: 10,
+        comboCount: 14688000,
+        comboDisplay: "14,688,000 รูปแบบจริง",
+        comboFormula: "24 ชื่อตัวแปร x 90 ค่าเริ่มต้น x 85 ตัวดำเนินการ x 4 ชนิดข้อมูล x รูปแบบเขียนโค้ดคัดลอกค่า",
+        goals: [
+          "เลือกใช้ชนิดข้อมูล int, float, double และ char ได้เหมาะสมกับลักษณะข้อมูล",
+          "เข้าใจหลักการทำงานของเครื่องหมาย = ที่คำนวณฝั่งขวาก่อนแล้วจึงบันทึกผลลงตัวแปรฝั่งซ้าย",
+          "หลีกเลี่ยงการใช้ตัวแปรที่ยังไม่กำหนดค่าเริ่มต้น (Uninitialized Variable) และตั้งชื่อตัวแปรถูกกฎ"
+        ],
+        conceptHtml: `
+          <div class="space-y-4">
+            <p><strong>ตัวแปร (Variable)</strong> เปรียบเสมือนพื้นที่เก็บข้อมูลในหน่วยความจำที่มีชื่อกำกับและมีชนิดข้อมูลที่แน่นอน ค่าภายในสามารถเปลี่ยนแปลงได้ระหว่างการทำงานของโปรแกรม</p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse border border-ink-950 text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-ink-950 text-white">
+                    <th class="p-2.5 border border-ink-700">ชนิดข้อมูล</th>
+                    <th class="p-2.5 border border-ink-700">ลักษณะข้อมูลที่จัดเก็บ</th>
+                    <th class="p-2.5 border border-ink-700">ตัวอย่างค่า</th>
+                    <th class="p-2.5 border border-ink-700">รหัสควบคุมรูปแบบ</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">int</td>
+                    <td class="p-2.5 border border-ink-300">เลขจำนวนเต็ม (ไม่มีทศนิยม)</td>
+                    <td class="p-2.5 font-mono border border-ink-300">19, -5, 0</td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">%d</td>
+                  </tr>
+                  <tr class="bg-ink-50">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">float</td>
+                    <td class="p-2.5 border border-ink-300">เลขทศนิยมความละเอียดปกติ</td>
+                    <td class="p-2.5 font-mono border border-ink-300">3.14, 36.5</td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">%f หรือ %.2f</td>
+                  </tr>
+                  <tr class="bg-white">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">double</td>
+                    <td class="p-2.5 border border-ink-300">เลขทศนิยมความละเอียดสูง</td>
+                    <td class="p-2.5 font-mono border border-ink-300">3.14159265</td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">%lf</td>
+                  </tr>
+                  <tr class="bg-ink-50">
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">char</td>
+                    <td class="p-2.5 border border-ink-300">ตัวอักษรเดี่ยว 1 ตัว (ครอบด้วย '...')</td>
+                    <td class="p-2.5 font-mono border border-ink-300">'A', 'x', '7'</td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">%c</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="p-4 bg-ink-50 border border-ink-950 space-y-1.5 text-xs sm:text-sm">
+              <div class="font-bold text-ink-950">กฎการตั้งชื่อตัวแปร (Identifier Rules):</div>
+              <p>1. ใช้ได้เฉพาะตัวอักษรภาษาอังกฤษ (a-z, A-Z) ตัวเลข (0-9) และเครื่องหมายขีดล่าง (<code>_</code>)</p>
+              <p>2. <strong>ห้ามขึ้นต้นด้วยตัวเลข</strong> (เช่น <code>2score</code> ผิด) และ <strong>ห้ามมีช่องว่าง</strong> (เช่น <code>my name</code> ผิด)</p>
+              <p>3. <strong>ห้ามใช้คำสงวน (Keywords)</strong> ของภาษา C เช่น <code>int</code>, <code>float</code>, <code>if</code>, <code>return</code></p>
+            </div>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: การใช้ตัวแปรสะสมค่าโดยไม่กำหนดค่าเริ่มต้น (Garbage Value)",
+            wrong: `int sum;\nsum = sum + 10;`,
+            right: `int sum = 0;\nsum = sum + 10;`,
+            note: "หากไม่กำหนดค่าเริ่มต้น ตัวแปร sum จะมีค่าขยะเดิมในหน่วยความจำ ทำให้ผลลัพธ์ผิดพลาด"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: การคัดลอกค่าตัวแปร (b = a เป็นการสำเนาค่า ณ เวลานั้น)",
+            wrong: `// เข้าใจผิดว่าเมื่อเปลี่ยน a แล้ว b จะเปลี่ยนตาม\nint a = 4;\nint b = a;\na = 9;`,
+            right: `int a = 4;\nint b = a; // b ได้สำเนาค่า 4\na = 9;     // a เปลี่ยนเป็น 9 แต่ b ยังคงเป็น 4\nprintf("%d %d", a, b); // แสดง 9 4`,
+            note: "คำสั่ง b = a คัดลอกค่าปัจจุบันของ a ไปเก็บใน b หลังจากนั้นตัวแปรทั้งสองเป็นอิสระต่อกัน"
+          }
+        ],
+        guessFirst: {
+          prompt: "ไล่ลำดับการทำงานทีละบรรทัด: โปรแกรมนี้จะพิมพ์ตัวเลขใดออกทางหน้าจอ?",
+          code: `int a = 4;\nint b = a;\na = 9;\nprintf("%d %d", a, b);`,
+          answer: "พิมพ์ 9 4 เพราะในบรรทัดที่ 2 ตัวแปร b ได้รับสำเนาค่า 4 จาก a เมื่อบรรทัดที่ 3 เปลี่ยนค่า a เป็น 9 ค่าของ b จึงยังคงเป็น 4 เช่นเดิม"
+        },
+        quickPrompts: [
+          "อธิบายหลักการทำงานของคำสั่ง x = x + 1 ในภาษา C",
+          "ค่าขยะ (Garbage Value) เกิดขึ้นได้อย่างไรและป้องกันอย่างไร",
+          "ความแตกต่างระหว่างชนิดข้อมูล float และ double คืออะไร"
+        ]
+      },
+      {
+        id: 2,
+        badge: "บทที่ 2",
+        title: "การรับค่าและแสดงผลด้วย printf และ scanf",
+        subtitle: "การจับคู่ Placeholder ให้ตรงกับชนิดข้อมูล การจัดรูปแบบทศนิยม และการใช้เครื่องหมาย & ใน scanf",
+        xp: 100,
+        quizCount: 10,
+        comboCount: 11520000,
+        comboDisplay: "11,520,000 รูปแบบจริง",
+        comboFormula: "24 ตัวแปร x 100 ค่าข้อมูล x 4 รูปแบบทศนิยม x รูปแบบเขียนโค้ดรับค่าคำนวณ",
+        goals: [
+          "แสดงผลลัพธ์ด้วยคำสั่ง printf โดยระบุ Placeholder (%d, %f, %.2f, %c) ตรงกับชนิดตัวแปร",
+          "รับข้อมูลจากแป้นพิมพ์ด้วยคำสั่ง scanf โดยใส่เครื่องหมาย & หน้าชื่อตัวแปรได้ถูกต้อง",
+          "จัดรูปแบบการแสดงผลทศนิยม (เช่น %.1f, %.2f) และการขึ้นบรรทัดใหม่ด้วย \\n ได้"
+        ],
+        conceptHtml: `
+          <div class="space-y-4">
+            <p>คำสั่ง <code>printf</code> ใช้แสดงค่าที่เก็บอยู่ในตัวแปรออกทางหน้าจอ โดยจะนำค่าของตัวแปรด้านหลังมาแทนที่รหัสควบคุมรูปแบบ (Placeholder) ตามลำดับจากซ้ายไปขวา</p>
+            <div class="p-4 bg-ink-50 border border-ink-950 font-mono text-xs sm:text-sm space-y-1">
+              <div>int age = 19;</div>
+              <div>float gpa = 3.25;</div>
+              <div>printf("%d years, GPA %.2f\\n", age, gpa); // ผลลัพธ์: 19 years, GPA 3.25</div>
+            </div>
+            <p>ในขณะที่คำสั่ง <code>scanf</code> ใช้รับข้อมูลจากคีย์บอร์ดไปเก็บในตัวแปร จึงจำเป็นต้องระบุ <strong>ตำแหน่งที่อยู่ (Address)</strong> ของตัวแปรในหน่วยความจำโดยใส่เครื่องหมาย <code>&amp;</code> นำหน้าชื่อตัวแปรเสมอ</p>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: ลืมใส่เครื่องหมาย & หน้าชื่อตัวแปรในคำสั่ง scanf",
+            wrong: `int age;\nscanf("%d", age);`,
+            right: `int age;\nscanf("%d", &age);`,
+            note: "การลืม & ใน scanf ทำให้โปรแกรมอ่านค่าผิดพลาดหรือหยุดทำงานกะทันหัน (Crash)"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: ใช้ Placeholder ไม่ตรงกับชนิดข้อมูลของตัวแปร",
+            wrong: `float height = 1.72;\nprintf("%d", height);`,
+            right: `float height = 1.72;\nprintf("%.2f", height);`,
+            note: "การใช้ %d กับตัวแปรชนิด float จะทำให้ตัวเลขที่พิมพ์ออกมาผิดเพี้ยนทั้งหมด"
+          }
+        ],
+        guessFirst: {
+          prompt: "หากผู้ใช้ป้อนข้อมูล 9 4 เข้าสู่โปรแกรมต่อไปนี้ ผลลัพธ์ที่แสดงทางหน้าจอคืออะไร?",
+          code: `int a, b;\nscanf("%d %d", &a, &b);\nprintf("%d+%d=%d\\n", a, b, a + b);`,
+          answer: "พิมพ์ 9+4=13 โดย %d ตัวแรกแทนด้วย a (9), ตัวที่สองแทนด้วย b (4) และตัวที่สามแทนด้วย a + b (13)"
+        },
+        quickPrompts: [
+          "เหตุใดคำสั่ง scanf จึงต้องใส่ & แต่คำสั่ง printf ไม่ต้องใส่ &",
+          "หากใช้ %d แสดงผลตัวแปรชนิด float จะเกิดอะไรขึ้น",
+          "อธิบายความแตกต่างระหว่าง %f และ %.2f ในคำสั่ง printf"
+        ]
+      },
+      {
+        id: 3,
+        badge: "บทที่ 3",
+        title: "ตัวดำเนินการ: คณิตศาสตร์ เปรียบเทียบ และตรรกะ",
+        subtitle: "การหารจำนวนเต็มกับทศนิยม ตัวดำเนินการหารเอาเศษ (%) ค่าความจริง 0/1 และการเขียนช่วงตัวเลข",
+        xp: 150,
+        quizCount: 10,
+        comboCount: 28800000,
+        comboDisplay: "28,800,000 รูปแบบจริง",
+        comboFormula: "90 ตัวตั้ง x 40 ตัวหาร x 24 ตัวแปร x 8 นิพจน์เปรียบเทียบ x รูปแบบเขียนโค้ดคำนวณ",
+        goals: [
+          "คำนวณนิพจน์คณิตศาสตร์ตามลำดับความสำคัญ (วงเล็บ -> * / % -> + -) ได้ถูกต้อง",
+          "แยกความแตกต่างระหว่างการหารจำนวนเต็ม (7 / 2 = 3) และการหารทศนิยม (7.0 / 2 = 3.5) ได้",
+          "ใช้ตัวดำเนินการเปรียบเทียบ (==, !=, >, <, >=, <=) และตรรกะ (&&, ||, !) สร้างเงื่อนไขได้"
+        ],
+        conceptHtml: `
+          <div class="space-y-4">
+            <ul class="list-disc pl-5 space-y-1.5 text-xs sm:text-sm text-ink-900">
+              <li><strong>การหารจำนวนเต็ม (Integer Division):</strong> เมื่อนำ <code>int</code> หารด้วย <code>int</code> เช่น <code>7 / 2</code> ภาษา C จะ <strong>ตัดเศษทศนิยมทิ้งทันที</strong> (ไม่ได้ปัดเศษ) ได้ผลลัพธ์เป็น <code>3</code> หากต้องการผลลัพธ์เป็นทศนิยมต้องทำให้อีกฝั่งเป็นทศนิยม เช่น <code>7.0 / 2</code> หรือแปลงชนิดข้อมูลด้วย <code>(float)a / b</code></li>
+              <li><strong>ตัวดำเนินการหารเอาเศษ (<code>%</code> Modulo):</strong> ใช้ได้กับจำนวนเต็มเท่านั้น เช่น <code>7 % 2</code> ได้เศษ <code>1</code>, ใช้ตรวจเลขคู่ด้วย <code>n % 2 == 0</code> หรือดึงหลักสิบของเลข 4 หลักด้วย <code>(num / 10) % 10</code></li>
+              <li><strong>ค่าความจริงในภาษา C:</strong> ค่า <code>0</code> หมายถึง <strong>เท็จ (False)</strong> และค่าอื่นใดที่ไม่ใช่ 0 (เช่น <code>1</code>) หมายถึง <strong>จริง (True)</strong></li>
+            </ul>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: ใช้เครื่องหมาย = แทน == ในการเปรียบเทียบความเท่ากัน",
+            wrong: `if (x = 5) { ... }`,
+            right: `if (x == 5) { ... }`,
+            note: "x = 5 เป็นการนำเลข 5 ไปบันทึกในตัวแปร x ซึ่งให้ค่าเป็น 5 (จริงเสมอ) ส่วน x == 5 คือการเปรียบเทียบ"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: เขียนช่วงตัวเลขต่อเนื่องแบบคณิตศาสตร์ (10 < x < 20)",
+            wrong: `if (10 < x < 20)`,
+            right: `if (x > 10 && x < 20)`,
+            note: "ในภาษา C นิพจน์ 10 < x จะถูกประเมินเป็น 1 หรือ 0 ก่อน แล้วจึงนำไปเทียบกับ 20 ซึ่งจะจริงเสมอ"
+          }
+        ],
+        guessFirst: {
+          prompt: "คำสั่ง printf ต่อไปนี้จะพิมพ์ค่าใดออกทางหน้าจอตามลำดับ?",
+          code: `int x = 17;\nprintf("%d %d %.1f", x / 5, x % 5, x / 5.0);`,
+          answer: "พิมพ์ 3 2 3.4 เพราะ 17 / 5 ได้ผลหารจำนวนเต็ม 3, 17 % 5 ได้เศษ 2 และ 17 / 5.0 ได้ผลหารทศนิยม 3.4"
+        },
+        quickPrompts: [
+          "อธิบายความแตกต่างระหว่าง 7 / 2 และ 7.0 / 2 ในภาษา C",
+          "เหตุใดการเขียนเงื่อนไข 10 < x < 20 จึงทำงานผิดพลาดในภาษา C",
+          "นิพจน์ (1234 / 10) % 10 ทำงานอย่างไรจึงได้หลักสิบคือ 3"
+        ]
+      },
+      {
+        id: 4,
+        badge: "บทที่ 4",
+        title: "คำสั่งเงื่อนไข if (ทำเมื่อเงื่อนไขเป็นจริง)",
+        subtitle: "การทำงานของบล็อกเงื่อนไข คำสั่งนอกบล็อก กับดักเครื่องหมาย ; หลัง if และการลืมปีกกา { }",
+        xp: 150,
+        quizCount: 10,
+        comboCount: 18432000,
+        comboDisplay: "18,432,000 รูปแบบจริง",
+        comboFormula: "24 ชื่อตัวแปร x 96 ค่าตัวแปร x 80 ค่าเกณฑ์ x 40 ข้อความ x รูปแบบเขียนโค้ด if",
+        goals: [
+          "เขียนโครงสร้างคำสั่ง if เพื่อควบคุมการทำงานเฉพาะเมื่อเงื่อนไขเป็นจริงได้",
+          "แยกแยะได้ว่าคำสั่งใดอยู่ภายในขอบเขตของ if และคำสั่งใดอยู่นอกบล็อกซึ่งทำงานเสมอ",
+          "หลีกเลี่ยงการใส่เครื่องหมาย ; ต่อท้าย if (...) และการละเว้นเครื่องหมายปีกกา { }"
+        ],
+        conceptHtml: `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <p>เมื่อโปรแกรมทำงานมาถึงคำสั่ง <code>if (เงื่อนไข)</code> จะตรวจสอบเงื่อนไขภายในวงเล็บก่อน หากเป็น <strong>จริง</strong> จะทำคำสั่งภายในปีกกา <code>{ ... }</code> หากเป็น <strong>เท็จ</strong> จะข้ามบล็อกนั้นไป และทำงานคำสั่งถัดไปนอกบล็อกเสมอ</p>
+            <div class="p-4 bg-ink-50 border border-ink-950 font-mono text-xs sm:text-sm space-y-1">
+              <div>int money = 200, price = 120;</div>
+              <div>if (money >= price) {</div>
+              <div>    printf("Buy it\\n");</div>
+              <div>    money = money - price;</div>
+              <div>}</div>
+              <div>printf("Money left: %d\\n", money);</div>
+            </div>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: ใส่เครื่องหมายเซมิโคลอน (;) ต่อท้ายวงเล็บของ if",
+            wrong: `int age = 15;\nif (age >= 18); {\n    printf("Adult\\n");\n}`,
+            right: `int age = 15;\nif (age >= 18) {\n    printf("Adult\\n");\n}`,
+            note: "เครื่องหมาย ; หลัง if ถือเป็นคำสั่งว่าง ทำให้บล็อก { printf(\"Adult\"); } ทำงานเสมอแม้เงื่อนไขเป็นเท็จ"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: ไม่ใส่เครื่องหมายปีกกา { } เมื่อมีคำสั่งใต้เงื่อนไขมากกว่า 1 บรรทัด",
+            wrong: `if (stock == 0)\n    printf("Sold out\\n");\n    printf("Order more\\n");`,
+            right: `if (stock == 0) {\n    printf("Sold out\\n");\n    printf("Order more\\n");\n}`,
+            note: "การย่อหน้าไม่มีผลต่อตัวแปลภาษา C หากไม่มี { } จะมีเพียงบรรทัดแรกเท่านั้นที่ขึ้นอยู่กับเงื่อนไข if"
+          }
+        ],
+        guessFirst: {
+          prompt: "วิเคราะห์โค้ดต่อไปนี้: เมื่อกำหนด t = 25 โปรแกรมจะแสดงผลลัพธ์ใด?",
+          code: `int t = 25;\nif (t > 30)\n    printf("Hot\\n");\nprintf("Bye\\n");`,
+          answer: "พิมพ์ Bye เพียงบรรทัดเดียว เพราะเงื่อนไข 25 > 30 เป็นเท็จ จึงข้ามคำสั่ง Hot แต่คำสั่ง Bye อยู่นอก if จึงทำงานเสมอ"
+        },
+        quickPrompts: [
+          "อธิบายผลเสียของการใส่เครื่องหมาย ; ต่อท้ายคำสั่ง if (age >= 18);",
+          "หากมี 2 คำสั่งใต้เงื่อนไข if แต่ไม่ใส่ปีกกา { } จะเกิดอะไรขึ้น",
+          "คำสั่งที่อยู่ถัดจากปีกกาปิด } ของ if จะทำงานเมื่อใดบ้าง"
+        ]
+      },
+      {
+        id: 5,
+        badge: "บทที่ 5",
+        title: "คำสั่งเลือกทาง if-else และ else if",
+        subtitle: "การเลือกทำเพียง 1 เส้นทางจากหลายทางเลือก กฎของ else และการเรียงลำดับเงื่อนไขอย่างถูกต้อง",
+        xp: 200,
+        quizCount: 10,
+        comboCount: 15840000,
+        comboDisplay: "15,840,000 รูปแบบจริง",
+        comboFormula: "24 ชื่อตัวแปร x 100 ค่าคะแนน x 33 ช่วงเกณฑ์ x 40 ข้อความ x รูปแบบเขียนโค้ด else if",
+        goals: [
+          "ใช้โครงสร้าง if-else เพื่อเลือกปฏิบัติเพียงหนึ่งทางเลือกจากสองทางเลือกได้",
+          "ใช้โครงสร้าง else if เพื่อตรวจสอบเงื่อนไขหลายระดับจากบนลงล่างได้ถูกต้อง",
+          "เรียงลำดับเงื่อนไขที่เข้มงวดที่สุดขึ้นก่อนเสมอเพื่อไม่ให้เงื่อนไขกว้างบังเงื่อนไขแคบ"
+        ],
+        conceptHtml: `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <p>ในโครงสร้าง <code>if - else if - else</code> โปรแกรมจะตรวจสอบเงื่อนไขทีละข้อ <strong>จากบนลงล่าง</strong> ทันทีที่พบเงื่อนไขแรกที่เป็น <strong>จริง</strong> โปรแกรมจะทำคำสั่งในบล็อกนั้นแล้ว <strong>ข้ามส่วนที่เหลือทั้งหมดทันที</strong></p>
+            <p><strong>หลักการเรียงลำดับเงื่อนไข:</strong> หากใช้เครื่องหมาย <code>&gt;=</code> ให้เรียงจาก <strong>ค่ามากไปหาน้อย</strong> (เช่น <code>&gt;= 80</code> แล้วจึง <code>&gt;= 70</code>) และหากใช้เครื่องหมาย <code>&lt;</code> หรือ <code>&lt;=</code> ให้เรียงจาก <strong>ค่าน้อยไปหามาก</strong></p>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: เขียนเงื่อนไขกำกับหลังคำสั่ง else",
+            wrong: `if (x > 0) printf("pos");\nelse (x < 0) printf("neg");`,
+            right: `if (x > 0) printf("pos");\nelse if (x < 0) printf("neg");`,
+            note: "คำสั่ง else ห้ามมีเงื่อนไขของตนเอง หากต้องการตรวจสอบเงื่อนไขเพิ่มเติมต้องใช้ else if เท่านั้น"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: เรียงลำดับเงื่อนไขจากค่าน้อยไปมากเมื่อใช้ >=",
+            wrong: `if (score >= 50) printf("Pass");\nelse if (score >= 80) printf("Excellent");`,
+            right: `if (score >= 80) printf("Excellent");\nelse if (score >= 50) printf("Pass");`,
+            note: "หาก score = 90 เงื่อนไข score >= 50 จะเป็นจริงก่อน ทำให้ไม่มีโอกาสลงไปตรวจ score >= 80"
+          }
+        ],
+        guessFirst: {
+          prompt: "เมื่อกำหนด score = 90 ในโค้ดที่เรียงเงื่อนไขผิดด้านล่าง โปรแกรมจะพิมพ์คำว่าอะไร?",
+          code: `int score = 90;\nif (score >= 50) printf("Pass");\nelse if (score >= 80) printf("Excellent");`,
+          answer: "พิมพ์ Pass เพราะเงื่อนไขแรก 90 >= 50 เป็นจริงทันที โปรแกรมจึงหยุดตรวจสอบและข้าม else if ด้านล่าง"
+        },
+        quickPrompts: [
+          "เหตุใดคำสั่ง else จึงห้ามมีเงื่อนไขต่อท้าย",
+          "อธิบายหลักการเรียงลำดับเงื่อนไขใน else if เพื่อไม่ให้เกิดข้อผิดพลาด",
+          "การใช้ if แยกกัน 3 ตัว ต่างจากการใช้ if - else if - else อย่างไร"
+        ]
+      },
+      {
+        id: 6,
+        badge: "บทที่ 6",
+        title: "ตัวดำเนินการตรรกะ &&, ||, ! และ if ซ้อนกัน",
+        subtitle: "การรวมหลายเงื่อนไขในคำสั่งเดียว ข้อผิดพลาดของ || และหลักการจับคู่ else ของ if ชั้นใน",
+        xp: 200,
+        quizCount: 10,
+        comboCount: 4176000,
+        comboDisplay: "4,176,000 รูปแบบจริง",
+        comboFormula: "24 ตัวแปร x 87 ค่าตัวเลข x 20 คู่เงื่อนไข x 25 อักขระ x รูปแบบเขียนโค้ด &&/||",
+        goals: [
+          "เชื่อมเงื่อนไขด้วย && (และ), || (หรือ) และกลับค่าความจริงด้วย ! (ไม่) ได้ถูกต้อง",
+          "หลีกเลี่ยงการเขียนเงื่อนไข || แบบละชื่อตัวแปรฝั่งขวา (เช่น ans == 'y' || 'Y')",
+          "ไล่ลำดับการทำงานของคำสั่ง if ซ้อนกัน (Nested if) และระบุได้ว่า else ผูกกับ if ตัวใด"
+        ],
+        conceptHtml: `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <ul class="list-disc pl-5 space-y-1.5 text-ink-900">
+              <li><code>&amp;&amp;</code> (AND): เป็นจริงเมื่อ <strong>ทั้งสองฝั่งเป็นจริง</strong> เท่านั้น</li>
+              <li><code>||</code> (OR): เป็นจริงเมื่อ <strong>ฝั่งใดฝั่งหนึ่งเป็นจริง</strong></li>
+              <li><code>!</code> (NOT): กลับค่าความจริง จากจริงเป็นเท็จ และจากเท็จเป็นจริง</li>
+              <li><strong>if ซ้อนกัน (Nested if):</strong> คำสั่ง <code>if</code> ชั้นในจะถูกตรวจสอบก็ต่อเมื่อเงื่อนไขของ <code>if</code> ชั้นนอกเป็นจริงเท่านั้น และหากไม่มีปีกกา <code>else</code> จะจับคู่กับ <code>if</code> ที่อยู่ใกล้ที่สุดเสมอ</li>
+            </ul>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: ละชื่อตัวแปรทางฝั่งขวาของตัวดำเนินการ ||",
+            wrong: `char ans = 'n';\nif (ans == 'y' || 'Y') printf("Yes");`,
+            right: `char ans = 'n';\nif (ans == 'y' || ans == 'Y') printf("Yes");`,
+            note: "อักขระ 'Y' เดี่ยวๆ มีค่า ASCII ไม่ใช่ 0 จึงเป็นจริงเสมอ ต้องเปรียบเทียบ ans == 'Y' ทั้งสองฝั่ง"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: ใช้ || แทน && ในการตรวจสอบช่วงตัวเลข (เช่น อายุ 13-19 ปี)",
+            wrong: `if (age >= 13 || age <= 19)`,
+            right: `if (age >= 13 && age <= 19)`,
+            note: "การใช้ || ทำให้ตัวเลขทุกจำนวนผ่านเงื่อนไขเพราะตัวเลขใดๆ ย่อม >= 13 หรือ <= 19 อย่างใดอย่างหนึ่งเสมอ"
+          }
+        ],
+        guessFirst: {
+          prompt: "ไล่ลำดับการทำงานของ if ซ้อนกัน: โปรแกรมนี้จะพิมพ์ตัวอักษรใด?",
+          code: `int x = 5;\nif (x > 3)\n    if (x > 8)\n        printf("P");\n    else\n        printf("Q");`,
+          answer: "พิมพ์ Q เพราะ 5 > 3 (ชั้นนอก) เป็นจริง จึงเข้าไปตรวจ 5 > 8 (ชั้นใน) ซึ่งเป็นเท็จ และ else ผูกกับ if ที่ใกล้ที่สุด (x > 8)"
+        },
+        quickPrompts: [
+          "เหตุใดเงื่อนไข ans == 'y' || 'Y' จึงเป็นจริงเสมอแม้ ans จะเป็น 'n'",
+          "ในโครงสร้าง if ซ้อนกันโดยไม่ใส่ปีกกา คำสั่ง else จะผูกกับ if ตัวใด",
+          "อธิบายหลักการแปลง if ซ้อนกันให้อยู่ในรูปตัวดำเนินการ &&"
+        ]
+      },
+      {
+        id: 7,
+        badge: "บทที่ 7",
+        title: "คำสั่งเลือกกรณี switch และการเลือกใช้โครงสร้างควบคุม",
+        subtitle: "ไวยากรณ์ case, break, default ปรากฏการณ์ Fall-through และเกณฑ์การเลือกใช้ if-else กับ switch",
+        xp: 250,
+        quizCount: 10,
+        comboCount: 103005184,
+        comboDisplay: "103,005,184 รูปแบบจริง",
+        comboFormula: "24 ตัวแปร x 60 ค่าตัวเลข x 32 อักขระ x 56 กรณี case x รูปแบบเขียนโค้ด switch",
+        goals: [
+          "เขียนโครงสร้างคำสั่ง switch พร้อม case, break; และ default: ได้ถูกต้องตามหลักไวยากรณ์",
+          "อธิบายปรากฏการณ์ Fall-through เมื่อลืมใส่ break; และประยุกต์ใช้รวมหลาย case เข้าด้วยกันได้",
+          "ตัดสินใจเลือกใช้ if-else (สำหรับช่วงตัวเลข) หรือ switch (สำหรับค่าคงที่เดี่ยว) ได้เหมาะสม"
+        ],
+        conceptHtml: `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <p>คำสั่ง <code>switch</code> ใช้ตรวจสอบค่าของตัวแปรชนิด <strong><code>int</code> หรือ <code>char</code> เท่านั้น</strong> กับค่าคงที่ในแต่ละ <code>case</code> เมื่อพบค่าที่ตรงกันจะเริ่มทำงานจากบรรทัดนั้นไปเรื่อยๆ จนกว่าจะพบคำสั่ง <code>break;</code> เพื่อออกจากบล็อก <code>switch</code></p>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse border border-ink-950 text-xs sm:text-sm">
+                <thead>
+                  <tr class="bg-ink-950 text-white">
+                    <th class="p-2.5 border border-ink-700">ลักษณะเงื่อนไข</th>
+                    <th class="p-2.5 border border-ink-700">โครงสร้างที่เหมาะสม</th>
+                    <th class="p-2.5 border border-ink-700">ตัวอย่างการใช้งาน</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr class="bg-white">
+                    <td class="p-2.5 border border-ink-300">ช่วงตัวเลข (<code>&gt;</code>, <code>&lt;</code>, <code>&gt;=</code>, <code>&lt;=</code>)</td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">if - else if</td>
+                    <td class="p-2.5 font-mono border border-ink-300">score >= 80, age < 12</td>
+                  </tr>
+                  <tr class="bg-ink-50">
+                    <td class="p-2.5 border border-ink-300">เงื่อนไขซับซ้อนด้วย <code>&amp;&amp;</code> หรือ <code>||</code></td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">if - else if</td>
+                    <td class="p-2.5 font-mono border border-ink-300">age >= 18 && hasTicket == 1</td>
+                  </tr>
+                  <tr class="bg-white">
+                    <td class="p-2.5 border border-ink-300">ตัวแปรเดียวเทียบกับค่าคงที่แน่นอน</td>
+                    <td class="p-2.5 font-mono font-bold border border-ink-300">switch</td>
+                    <td class="p-2.5 font-mono border border-ink-300">day: 1..7 หรือ op: '+', '-'</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "ข้อควรระวังที่ 1: ใช้เงื่อนไขช่วงตัวเลขหรือชนิด float ใน switch",
+            wrong: `switch (score) {\n    case score >= 80: printf("A");\n}`,
+            right: `if (score >= 80) {\n    printf("A");\n}`,
+            note: "คำสั่ง case อนุญาตเฉพาะค่าคงที่เดี่ยว (เช่น case 1: หรือ case 'A':) เท่านั้น ห้ามใช้นิพจน์เปรียบเทียบ"
+          },
+          {
+            rule: "ข้อควรระวังที่ 2: ใช้เครื่องหมายอัญประกาศคู่ (\"+\") แทนอัญประกาศเดี่ยว ('+') กับ char",
+            wrong: `case "+": printf("Add"); break;`,
+            right: `case '+': printf("Add"); break;`,
+            note: "ตัวอักษร 1 ตัว (char) ในภาษา C ต้องครอบด้วยเครื่องหมายอัญประกาศเดี่ยว '...' เสมอ"
+          }
+        ],
+        guessFirst: {
+          prompt: "สังเกตคำสั่ง break; ในโค้ดต่อไปนี้: โปรแกรมจะพิมพ์อักษรใดออกทางหน้าจอ?",
+          code: `int n = 1;\nswitch (n) {\n    case 1: printf("a");\n    case 2: printf("b"); break;\n    case 3: printf("c");\n}`,
+          answer: "พิมพ์ ab เพราะ case 1 ไม่มีคำสั่ง break; โปรแกรมจึงไหลลงไปทำคำสั่งใน case 2 (Fall-through) พิมพ์ b แล้วจึงหยุดเมื่อเจอ break;"
+        },
+        quickPrompts: [
+          "อธิบายปรากฏการณ์ Fall-through ในคำสั่ง switch และวิธีใช้ให้เกิดประโยชน์",
+          "เหตุใดจึงไม่สามารถใช้ case score >= 80 ในคำสั่ง switch ได้",
+          "หลักเกณฑ์การตัดสินใจเลือกระหว่าง if-else และ switch คืออะไร"
+        ]
+      },
+      {
+        id: 8,
+        badge: "บททดสอบรวม",
+        title: "แบบทดสอบประเมินผลรวมทุกหัวข้อ (Final Assessment)",
+        subtitle: "ข้อสอบจำลองเชิงพารามิเตอร์ครอบคลุมเนื้อหาตั้งแต่บทที่ 0 ถึงบทที่ 7 (ต้องผ่านครบทุกข้อเพื่อจบหลักสูตร)",
+        xp: 500,
+        quizCount: 15,
+        comboCount: 199407856,
+        comboDisplay: "199,407,856 รูปแบบจริง",
+        comboFormula: "สุ่มรวมจากแม่แบบพารามิเตอร์ทั้งหมดทั้ง 8 บทเรียน (ปรนัย + เขียนโค้ดทีละบรรทัด)",
+        goals: [
+          "บูรณาการความรู้ตั้งแต่โครงสร้างโปรแกรม ตัวแปร ตัวดำเนินการ if-else และ switch ได้อย่างสมบูรณ์",
+          "วิเคราะห์ผลลัพธ์ของโค้ดและตรวจจับข้อผิดพลาดทางไวยากรณ์และตรรกะได้แม่นยำ",
+          "ทำแบบทดสอบรวมผ่านครบทุกข้อโดยอาศัยการไล่ลำดับการทำงานของโค้ดด้วยตนเอง"
+        ],
+        conceptHtml: `
+          <div class="space-y-3 text-xs sm:text-sm">
+            <p><strong>บททดสอบประเมินผลรวม (Final Assessment)</strong> จะสุ่มโจทย์เชิงพารามิเตอร์ครอบคลุมเนื้อหาทั้งหมดในรายวิชา 308-131 Basic Programming (หน่วยการเรียนรู้ที่ 1 และ 2) ทั้งในรูปแบบข้อสอบปรนัยวิเคราะห์โค้ดและข้อสอบเขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรก</p>
+            <p><strong>เกณฑ์การผ่าน:</strong> ผู้เรียนต้องตอบให้ถูกต้องครบทุกข้อ หากมีข้อที่ตอบผิด ระบบจะเก็บคะแนนข้อที่ถูกไว้ให้และสุ่มโจทย์ข้อใหม่ที่ไม่ซ้ำกับข้อเดิมมาให้ทำแก้ตัวจนกว่าจะผ่านครบทุกข้อ</p>
+          </div>
+        `,
+        wrongRight: [
+          {
+            rule: "จุดตรวจสอบสำคัญก่อนส่งคำตอบในการสอบ",
+            wrong: `if (score => 60) printf("Pass");`,
+            right: `if (score >= 60) printf("Pass");`,
+            note: "เครื่องหมายมากกว่าหรือเท่ากับในภาษา C ต้องเขียน >= เท่านั้น หากเขียน => จะเกิด Compile Error"
+          }
+        ],
+        guessFirst: {
+          prompt: "ทบทวนก่อนสอบ: โค้ดต่อไปนี้จะพิมพ์ตัวอักษรใดออกทางหน้าจอ?",
+          code: `char g = 'B';\nswitch (g) {\n    case 'A': printf("1");\n    case 'B': printf("2");\n    case 'C': printf("3"); break;\n    default: printf("4");\n}`,
+          answer: "พิมพ์ 23 เพราะตรงกับ case 'B' พิมพ์ 2 แล้วไม่มี break; จึงไหลลงไปทำ case 'C' พิมพ์ 3 และหยุดที่ break;"
+        },
+        quickPrompts: [
+          "ช่วยสรุปข้อผิดพลาดที่นักศึกษามักทำผิดบ่อยที่สุดในการสอบภาษา C",
+          "ทบทวนหลักการใช้ %d, %.2f, %c และ & ในคำสั่ง printf และ scanf",
+          "ทบทวนความแตกต่างของ = กับ == และกฎของ switch-case"
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 2. PARAMETRIC PROCEDURAL QUESTION ENGINE (MCQ + SPEC-BASED SELF-WRITTEN CODE)
+    // =========================================================================
+    const VAR_POOL_INT = [
+      "a", "b", "c", "x", "y", "z", "n", "m", "k", "num",
+      "val", "cnt", "score", "age", "qty", "rate", "step", "code",
+      "level", "point", "total", "limit", "index", "item"
+    ];
+    const VAR_POOL_FLOAT = ["gpa", "avg", "price", "temp", "weight", "height", "ratio", "tax", "dist", "speed"];
+    const MSG_POOL = [
+      "Pass", "Fail", "Ready", "Done", "Active", "Valid", "Next", "Stop",
+      "Alpha", "Beta", "Gamma", "Delta", "Level1", "Level2", "High", "Low",
+      "Open", "Closed", "Accept", "Reject", "Start", "Finish", "North", "South",
+      "East", "West", "Yes", "No", "True", "False", "Win", "Lose",
+      "Normal", "Warning", "Alert", "Safe", "Gold", "Silver", "Bronze", "Basic"
+    ];
+
+    function randInt(min, max) {
+      return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function pickOne(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function pickTwoDistinct(arr) {
+      const first = pickOne(arr);
+      let second = pickOne(arr);
+      let guard = 0;
+      while (second === first && guard < 20) {
+        second = pickOne(arr);
+        guard++;
+      }
+      return [first, second];
+    }
+
+    function shuffleWithAnswer(optionsArr, correctIndex) {
+      const tagged = optionsArr.map((text, idx) => ({ text, isCorrect: idx === correctIndex }));
+      for (let i = tagged.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [tagged[i], tagged[j]] = [tagged[j], tagged[i]];
+      }
+      return {
+        options: tagged.map((t) => t.text),
+        answer: tagged.findIndex((t) => t.isCorrect)
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 2A. PARAMETRIC MULTIPLE-CHOICE GENERATOR (STAGES 0 TO 7)
+    // -------------------------------------------------------------------------
+    function generateParametricMCQ(stageId) {
+      if (stageId === 0) {
+        const sub = randInt(0, 2);
+        const msg = pickOne(MSG_POOL);
+        const v = pickOne(VAR_POOL_INT);
+        const a = randInt(10, 50);
+        const b = randInt(2, 9);
+
+        if (sub === 0) {
+          const shuffled = shuffleWithAnswer(
+            [
+              "Compile Error เนื่องจากลืมใส่เครื่องหมายเซมิโคลอน (;) ปิดท้ายคำสั่ง",
+              "Logic Error เนื่องจากโปรแกรมรันได้แต่พิมพ์ข้อความผิด",
+              "Runtime Error เนื่องจากหน่วยความจำเต็ม",
+              "ไม่มีข้อผิดพลาด โปรแกรมทำงานและแสดงผลได้ตามปกติ"
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S0-SEMI-${msg}-${a}`,
+            type: "mcq",
+            question: `พิจารณาโค้ดภาษา C ต่อไปนี้ หากนำไปคอมไพล์จะเกิดผลลัพธ์ใด?`,
+            code: `#include <stdio.h>\nint main() {\n    int ${v} = ${a};\n    printf("${msg} %d", ${v})\n    return 0;\n}`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `ในบรรทัดคำสั่ง printf("${msg} %d", ${v}) ขาดเครื่องหมายเซมิโคลอน (;) ปิดท้ายคำสั่ง ทำให้ตัวแปลภาษาหยุดทำงานในขั้นตอน Compile (Compile Error)`
+          };
+        }
+        if (sub === 1) {
+          const shuffled = shuffleWithAnswer(
+            [
+              "Logic Error เพราะไวยากรณ์ถูกต้องคอมไพล์ผ่าน แต่ผลลัพธ์ผิดจากวัตถุประสงค์",
+              "Compile Error เพราะตัวแปลภาษาไม่อนุญาตให้ใช้เครื่องหมายลบใน printf",
+              "Syntax Error เพราะตัวแปรไม่ได้ประกาศค่าเป็นทศนิยม",
+              "โปรแกรมไม่แสดงผลลัพธ์ใดๆ ออกทางหน้าจอ"
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S0-LOGIC-${v}-${a}-${b}`,
+            type: "mcq",
+            question: `ผู้เขียนต้องการแสดงผลบวกของ ${a} + ${b} (ซึ่งควรได้ ${a + b}) แต่พิมพ์เครื่องหมายผิดเป็นลบดังโค้ดด้านล่าง ข้อผิดพลาดนี้คืออะไร?`,
+            code: `#include <stdio.h>\nint main() {\n    int ${v} = ${a} - ${b};\n    printf("%d\\n", ${v});\n    return 0;\n}`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `โค้ดไม่มีข้อผิดพลาดทางไวยากรณ์ จึงคอมไพล์ผ่านและพิมพ์ค่า ${a - b} ออกมา ซึ่งผิดจากผลบวกที่ต้องการ (${a + b}) จึงจัดเป็น Logic Error`
+          };
+        }
+        const shuffled = shuffleWithAnswer(
+          [
+            "Compile Error เนื่องจากภาษา C แยกแยะตัวพิมพ์เล็กและใหญ่ (ต้องใช้ printf ตัวเล็กทั้งหมด)",
+            "Logic Error เนื่องจากพิมพ์ข้อความเป็นตัวพิมพ์ใหญ่",
+            "โปรแกรมทำงานปกติและแสดงข้อความออกทางหน้าจอ",
+            "Compile Error เนื่องจากลืมคำสั่ง scanf"
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S0-CASE-${msg}-${a}`,
+          type: "mcq",
+          question: `พิจารณาการเรียกใช้ฟังก์ชันแสดงผลในโค้ดต่อไปนี้ จะเกิดผลลัพธ์ใด?`,
+          code: `#include <stdio.h>\nint main() {\n    Printf("${msg} ${a}\\n");\n    return 0;\n}`,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `ภาษา C เป็นภาษาที่แยกแยะตัวพิมพ์เล็กและตัวพิมพ์ใหญ่ (Case-Sensitive) คำสั่งมาตรฐานต้องเขียน printf ด้วยตัวพิมพ์เล็กทั้งหมด การเขียน Printf จะทำให้เกิด Compile Error`
+        };
+      }
+
+      if (stageId === 1) {
+        const sub = randInt(0, 2);
+        const [v1, v2] = pickTwoDistinct(VAR_POOL_INT);
+        const initVal = randInt(2, 15);
+        const addVal = randInt(2, 12);
+        const newVal = randInt(20, 80);
+
+        if (sub === 0) {
+          const shuffled = shuffleWithAnswer(
+            [
+              `${newVal} ${initVal}`,
+              `${newVal} ${newVal}`,
+              `${initVal} ${initVal}`,
+              `${initVal} ${newVal}`
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S1-COPY-${v1}-${v2}-${initVal}-${newVal}`,
+            type: "mcq",
+            question: `ไล่ลำดับการทำงานทีละบรรทัด: โค้ดต่อไปนี้จะพิมพ์ค่าใดออกทางหน้าจอ?`,
+            code: `int ${v1} = ${initVal};\nint ${v2} = ${v1};\n${v1} = ${newVal};\nprintf("%d %d", ${v1}, ${v2});`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `ตัวแปร ${v2} ได้รับสำเนาค่า ${initVal} จาก ${v1} ในบรรทัดที่ 2 เมื่อบรรทัดที่ 3 เปลี่ยนค่า ${v1} เป็น ${newVal} ค่าของ ${v2} จึงยังคงเป็น ${initVal}`
+          };
+        }
+        if (sub === 1) {
+          const step1 = initVal + addVal;
+          const step2 = step1 * 2;
+          const shuffled = shuffleWithAnswer(
+            [
+              `${step2}`,
+              `${step1}`,
+              `${initVal + addVal * 2}`,
+              `${initVal * 2}`
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S1-ASSIGN-${v1}-${initVal}-${addVal}`,
+            type: "mcq",
+            question: `ค่าสุดท้ายของตัวแปร ${v1} ที่แสดงทางหน้าจอคือเท่าใด?`,
+            code: `int ${v1} = ${initVal};\n${v1} = ${v1} + ${addVal};\n${v1} = ${v1} * 2;\nprintf("%d", ${v1});`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `บรรทัดที่ 2 คำนวณ ${initVal} + ${addVal} = ${step1} เก็บใน ${v1} จากนั้นบรรทัดที่ 3 คำนวณ ${step1} * 2 = ${step2}`
+          };
+        }
+        const validName = `${v1}_${initVal}`;
+        const shuffled = shuffleWithAnswer(
+          [
+            validName,
+            `${initVal}${v1}`,
+            `${v1} ${v2}`,
+            `float`
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S1-NAME-${validName}`,
+          type: "mcq",
+          question: `ตามกฎการตั้งชื่อตัวแปร (Identifier) ของภาษา C ชื่อตัวแปรใดต่อไปนี้สามารถใช้งานได้ถูกต้อง?`,
+          code: null,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `ชื่อ ${validName} ถูกต้องตามกฎเพราะขึ้นต้นด้วยตัวอักษรและใช้ขีดล่าง (_) ส่วนชื่ออื่นขึ้นต้นด้วยตัวเลข มีช่องว่าง หรือเป็นคำสงวนของภาษา C`
+        };
+      }
+
+      if (stageId === 2) {
+        const sub = randInt(0, 1);
+        const [v1, v2] = pickTwoDistinct(VAR_POOL_INT);
+        const n1 = randInt(3, 19);
+        const n2 = randInt(2, 15);
+
+        if (sub === 0) {
+          const shuffled = shuffleWithAnswer(
+            [
+              `${n1}+${n2}=${n1 + n2}`,
+              `%d+%d=%d`,
+              `${n1} ${n2} ${n1 + n2}`,
+              `Compile Error`
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S2-IO-${v1}-${v2}-${n1}-${n2}`,
+            type: "mcq",
+            question: `หากผู้ใช้ป้อนข้อมูล "${n1} ${n2}" ทางแป้นพิมพ์ โปรแกรมจะแสดงผลลัพธ์ใด?`,
+            code: `int ${v1}, ${v2};\nscanf("%d %d", &${v1}, &${v2});\nprintf("%d+%d=%d", ${v1}, ${v2}, ${v1} + ${v2});`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `scanf อ่านค่า ${n1} เก็บใน ${v1} และ ${n2} เก็บใน ${v2} จากนั้น printf แทนค่าลงใน %d ตามลำดับได้ ${n1}+${n2}=${n1 + n2}`
+          };
+        }
+        const fVar = pickOne(VAR_POOL_FLOAT);
+        const num = randInt(5, 25);
+        const res = (num / 2.0).toFixed(2);
+        const shuffled = shuffleWithAnswer(
+          [
+            `ควรใช้ %.2f แทน %d เพื่อให้ตรงกับชนิดข้อมูล float (ผลลัพธ์ ${res})`,
+            `ควรใส่เครื่องหมาย & หน้าตัวแปร ${fVar} ในคำสั่ง printf`,
+            `ควรเปลี่ยนชนิดตัวแปร ${fVar} เป็น char`,
+            `โค้ดถูกต้องแล้วและแสดงค่า ${res} ได้ทันที`
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S2-FMT-${fVar}-${num}`,
+          type: "mcq",
+          question: `โค้ดต่อไปนี้มีข้อผิดพลาดเกี่ยวกับการแสดงผลอย่างไร และควรแก้ไขอย่างไร?`,
+          code: `float ${fVar} = ${num}.0 / 2;\nprintf("%d", ${fVar});`,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `ตัวแปร ${fVar} เป็นชนิด float จึงต้องใช้รหัสควบคุมรูปแบบ %f หรือ %.2f ห้ามใช้ %d (ซึ่งใช้กับ int เท่านั้น)`
+        };
+      }
+
+      if (stageId === 3) {
+        const sub = randInt(0, 1);
+        const v = pickOne(VAR_POOL_INT);
+        const dividend = randInt(11, 29);
+        const divisor = randInt(3, 6);
+
+        if (sub === 0) {
+          const qInt = Math.floor(dividend / divisor);
+          const rem = dividend % divisor;
+          const qFloat = (dividend / divisor).toFixed(1);
+          const shuffled = shuffleWithAnswer(
+            [
+              `${qInt} ${rem} ${qFloat}`,
+              `${qFloat} ${rem} ${qInt}`,
+              `${qInt + 1} ${rem} ${qFloat}`,
+              `${qInt} ${qInt} ${qFloat}`
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S3-DIV-${v}-${dividend}-${divisor}`,
+            type: "mcq",
+            question: `คำสั่ง printf ต่อไปนี้จะพิมพ์ค่าใดออกทางหน้าจอตามลำดับ?`,
+            code: `int ${v} = ${dividend};\nprintf("%d %d %.1f", ${v} / ${divisor}, ${v} % ${divisor}, ${v} / ${divisor}.0);`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `${dividend} / ${divisor} เป็นการหารจำนวนเต็มจึงตัดทศนิยมทิ้งได้ ${qInt}, ${dividend} % ${divisor} ได้เศษ ${rem} และ ${dividend} / ${divisor}.0 ได้ทศนิยม ${qFloat}`
+          };
+        }
+        const low = randInt(5, 15);
+        const high = low + randInt(10, 20);
+        const shuffled = shuffleWithAnswer(
+          [
+            `if (${v} > ${low} && ${v} < ${high})`,
+            `if (${low} < ${v} < ${high})`,
+            `if (${v} > ${low} || ${v} < ${high})`,
+            `if (!(${v} > ${low}))`
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S3-RANGE-${v}-${low}-${high}`,
+          type: "mcq",
+          question: `นิพจน์เงื่อนไขภาษา C ข้อใดตรวจสอบว่าตัวแปร ${v} มีค่าอยู่ระหว่าง ${low} ถึง ${high} (ไม่รวมปลายทั้งสองด้าน) ได้ถูกต้อง?`,
+          code: null,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `ในภาษา C ต้องแยกเปรียบเทียบทั้งสองฝั่งแล้วเชื่อมด้วยตัวดำเนินการตรรกะ && คือ ${v} > ${low} && ${v} < ${high}`
+        };
+      }
+
+      if (stageId === 4) {
+        const sub = randInt(0, 1);
+        const v = pickOne(VAR_POOL_INT);
+        const val = randInt(10, 25);
+        const threshold = val + randInt(5, 15);
+        const [m1, m2] = pickTwoDistinct(MSG_POOL);
+
+        if (sub === 0) {
+          const shuffled = shuffleWithAnswer(
+            [
+              `${m2}`,
+              `${m1}\n${m2}`,
+              `${m1}`,
+              `ไม่แสดงข้อความใดเลย`
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S4-IF-${v}-${val}-${threshold}-${m1}-${m2}`,
+            type: "mcq",
+            question: `วิเคราะห์ลำดับการทำงานของโค้ดต่อไปนี้ จะพิมพ์ข้อความใดออกทางหน้าจอ?`,
+            code: `int ${v} = ${val};\nif (${v} > ${threshold}) {\n    printf("${m1}\\n");\n}\nprintf("${m2}\\n");`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `เงื่อนไข ${val} > ${threshold} เป็นเท็จ โปรแกรมจึงข้ามบล็อก ${m1} และทำงานคำสั่งนอกบล็อกคือพิมพ์ ${m2}`
+          };
+        }
+        const shuffled = shuffleWithAnswer(
+          [
+            `พิมพ์ ${m1} เพราะเครื่องหมาย ; หลัง if ทำให้คำสั่งในบล็อกทำงานเสมอ`,
+            `ไม่พิมพ์ข้อความใดเลย เพราะ ${val} < ${threshold}`,
+            `เกิด Compile Error เพราะห้ามใส่ ; หลัง if`,
+            `พิมพ์ ${threshold}`
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S4-SEMI-${v}-${val}-${threshold}-${m1}`,
+          type: "mcq",
+          question: `สังเกตเครื่องหมาย ; หลังวงเล็บของ if ในโค้ดต่อไปนี้ ผลลัพธ์การทำงานคือข้อใด?`,
+          code: `int ${v} = ${val};\nif (${v} >= ${threshold}); {\n    printf("${m1}");\n}`,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `เครื่องหมาย ; หลัง if (${v} >= ${threshold}); เป็นคำสั่งว่าง ทำให้คำสั่ง if จบลงทันที บล็อก { printf("${m1}"); } จึงทำงานเสมอแม้เงื่อนไขเป็นเท็จ`
+        };
+      }
+
+      if (stageId === 5) {
+        const v = pickOne(VAR_POOL_INT);
+        const score = randInt(82, 96);
+        const [mLow, mHigh] = pickTwoDistinct(MSG_POOL);
+        const shuffled = shuffleWithAnswer(
+          [
+            `พิมพ์ ${mLow} เพราะเงื่อนไข ${v} >= 50 เป็นจริงก่อนจึงหยุดตรวจเงื่อนไขถัดไป`,
+            `พิมพ์ ${mHigh} เพราะ ${score} มากกว่า 80`,
+            `พิมพ์ทั้ง ${mLow} และ ${mHigh}`,
+            `เกิด Compile Error`
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S5-ORDER-${v}-${score}-${mLow}-${mHigh}`,
+          type: "mcq",
+          question: `พิจารณาการเรียงลำดับเงื่อนไขในโค้ดต่อไปนี้ เมื่อ ${v} = ${score} โปรแกรมจะทำงานอย่างไร?`,
+          code: `int ${v} = ${score};\nif (${v} >= 50)\n    printf("${mLow}");\nelse if (${v} >= 80)\n    printf("${mHigh}");`,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `โปรแกรมตรวจเงื่อนไขจากบนลงล่าง เมื่อ ${score} >= 50 เป็นจริงทันที จึงทำบล็อกแรก (${mLow}) และข้าม else if ด้านล่างทั้งหมด ต้องสลับให้เงื่อนไขเข้มงวดที่สุด (>= 80) ขึ้นก่อน`
+        };
+      }
+
+      if (stageId === 6) {
+        const sub = randInt(0, 1);
+        const v = pickOne(VAR_POOL_INT);
+        if (sub === 0) {
+          const [m1, m2] = pickTwoDistinct(MSG_POOL);
+          const shuffled = shuffleWithAnswer(
+            [
+              `${m2}`,
+              `${m1}`,
+              `${m1}${m2}`,
+              `ไม่แสดงผลลัพธ์ใดเลย`
+            ],
+            0
+          );
+          return {
+            id: `MCQ-S6-NEST-${v}-${m1}-${m2}`,
+            type: "mcq",
+            question: `พิจารณาคำสั่ง if ซ้อนกันต่อไปนี้ จะพิมพ์ข้อความใดออกทางหน้าจอ?`,
+            code: `int ${v} = 6;\nif (${v} > 3)\n    if (${v} > 10)\n        printf("${m1}");\n    else\n        printf("${m2}");`,
+            options: shuffled.options,
+            answer: shuffled.answer,
+            explanation: `6 > 3 (ชั้นนอก) เป็นจริง จึงเข้าไปตรวจ 6 > 10 (ชั้นใน) ซึ่งเป็นเท็จ และคำสั่ง else จะผูกกับ if ตัวที่อยู่ใกล้ที่สุด (${v} > 10) จึงพิมพ์ ${m2}`
+          };
+        }
+        const [m1, m2] = pickTwoDistinct(MSG_POOL);
+        const shuffled = shuffleWithAnswer(
+          [
+            `พิมพ์ ${m1} เสมอ เพราะ 'Y' เดี่ยวๆ มีค่าไม่เป็น 0 จึงถือเป็นจริงตลอดเวลา`,
+            `พิมพ์ ${m2} เพราะตัวแปร ${v} มีค่าเป็น 'n'`,
+            `เกิด Compile Error`,
+            `ไม่พิมพ์ข้อความใดเลย`
+          ],
+          0
+        );
+        return {
+          id: `MCQ-S6-OR-${v}-${m1}-${m2}`,
+          type: "mcq",
+          question: `พิจารณาเงื่อนไขตัวดำเนินการ || ในโค้ดต่อไปนี้ จะเกิดผลลัพธ์ใด?`,
+          code: `char ${v} = 'n';\nif (${v} == 'y' || 'Y')\n    printf("${m1}");\nelse\n    printf("${m2}");`,
+          options: shuffled.options,
+          answer: shuffled.answer,
+          explanation: `ฝั่งขวาของ || เขียนเพียง 'Y' ซึ่งมีค่า ASCII ไม่ใช่ 0 จึงเป็นจริงเสมอ ต้องแก้ไขเป็น ${v} == 'y' || ${v} == 'Y'`
+        };
+      }
+
+      // Stage 7: switch
+      const v = pickOne(VAR_POOL_INT);
+      const [m1, m2, m3] = [MSG_POOL[randInt(0, 12)], MSG_POOL[randInt(13, 25)], MSG_POOL[randInt(26, 39)]];
+      const shuffled = shuffleWithAnswer(
+        [
+          `${m1}${m2}`,
+          `${m1}`,
+          `${m1}${m2}${m3}`,
+          `${m2}`
+        ],
+        0
+      );
+      return {
+        id: `MCQ-S7-FALL-${v}-${m1}-${m2}-${m3}`,
+        type: "mcq",
+        question: `สังเกตตำแหน่งของคำสั่ง break; ในโครงสร้าง switch ต่อไปนี้ โปรแกรมจะพิมพ์ข้อความใด?`,
+        code: `int ${v} = 1;\nswitch (${v}) {\n    case 1: printf("${m1}");\n    case 2: printf("${m2}"); break;\n    case 3: printf("${m3}");\n}`,
+        options: shuffled.options,
+        answer: shuffled.answer,
+        explanation: `case 1 ไม่มีคำสั่ง break; เมื่อทำงานเสร็จจึงไหลลงไปทำ case 2 ต่อ (Fall-through) พิมพ์ ${m2} แล้วจึงหยุดออกจาก switch ที่คำสั่ง break;`
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 2B. LINE-BY-LINE C CODE EVALUATOR
+    // -------------------------------------------------------------------------
+    function evaluateLineByLineCCode(rawLines, options = {}) {
+      const { requiredChecks = [] } = options;
+      const lineResults = [];
+      const summaryIssues = [];
+
+      let openBraces = 0;
+      let closeBraces = 0;
+      let nonEmptyCount = 0;
+
+      rawLines.forEach((rawLine, idx) => {
+        const lineNo = idx + 1;
+        const trimmed = rawLine.trim();
+
+        if (!trimmed) {
+          lineResults.push({ ok: true, msg: "บรรทัดว่าง" });
+          return;
+        }
+
+        nonEmptyCount++;
+        const codePart = trimmed.split("//")[0].trim();
+        if (!codePart) {
+          lineResults.push({ ok: true, msg: "หมายเหตุ (Comment)" });
+          return;
+        }
+
+        for (const ch of codePart) {
+          if (ch === "{") openBraces++;
+          if (ch === "}") closeBraces++;
+        }
+
+        let lineOk = true;
+        let lineMsg = "ไวยากรณ์ถูกต้อง";
+
+        if (/^Printf\s*\(/.test(codePart) || /^Scanf\s*\(/.test(codePart)) {
+          lineOk = false;
+          lineMsg = "คำสั่งมาตรฐานต้องขึ้นต้นด้วยตัวพิมพ์เล็ก (printf / scanf)";
+          summaryIssues.push(`บรรทัดที่ ${lineNo}: ${lineMsg}`);
+        } else if (/^if\s*\([^)]*\)\s*;/.test(codePart)) {
+          lineOk = false;
+          lineMsg = "ห้ามใส่เครื่องหมาย ; ต่อท้ายวงเล็บของคำสั่ง if (...)";
+          summaryIssues.push(`บรรทัดที่ ${lineNo}: ${lineMsg}`);
+        } else if (/^else\s*\(/.test(codePart)) {
+          lineOk = false;
+          lineMsg = "คำสั่ง else ห้ามมีเงื่อนไขต่อท้าย ให้ใช้ else if (...) แทน";
+          summaryIssues.push(`บรรทัดที่ ${lineNo}: ${lineMsg}`);
+        } else if (/if\s*\([^)]*[^=!<>]=[^=][^)]*\)/.test(codePart)) {
+          lineOk = false;
+          lineMsg = "การเปรียบเทียบความเท่ากันใน if ต้องใช้ == ไม่ใช่ =";
+          summaryIssues.push(`บรรทัดที่ ${lineNo}: ${lineMsg}`);
+        } else if (/scanf\s*\(\s*"[^"]*"\s*,\s*[a-zA-Z_][a-zA-Z0-9_]*\s*\)/.test(codePart)) {
+          lineOk = false;
+          lineMsg = "คำสั่ง scanf ต้องใส่เครื่องหมาย & หน้าชื่อตัวแปร (เช่น &x)";
+          summaryIssues.push(`บรรทัดที่ ${lineNo}: ${lineMsg}`);
+        } else {
+          const isPreprocessor = codePart.startsWith("#");
+          const isBraceOnly = codePart === "{" || codePart === "}";
+          const isCaseOrDefault = /^(case\s+.+|default)\s*:/.test(codePart);
+          const isControlHeader =
+            /^(int\s+main\s*\(|if\s*\(|else\s+if\s*\(|else\b|switch\s*\(|for\s*\(|while\s*\()/.test(codePart) &&
+            !codePart.includes("printf") &&
+            !codePart.includes("return") &&
+            !codePart.includes("break");
+
+          if (!isPreprocessor && !isBraceOnly && !isCaseOrDefault && !isControlHeader) {
+            if (!codePart.endsWith(";") && !codePart.endsWith("{") && !codePart.endsWith("}")) {
+              lineOk = false;
+              lineMsg = "ขาดเครื่องหมายเซมิโคลอน (;) ปิดท้ายคำสั่ง";
+              summaryIssues.push(`บรรทัดที่ ${lineNo}: ${lineMsg}`);
+            }
+          }
+        }
+
+        lineResults.push({ ok: lineOk, msg: lineMsg });
+      });
+
+      if (nonEmptyCount === 0) {
+        summaryIssues.push("ยังไม่ได้กรอกโค้ดภาษา C ลงในช่องคำตอบ");
+      }
+
+      if (openBraces !== closeBraces) {
+        summaryIssues.push(`เครื่องหมายปีกกาเปิด { (${openBraces} ตัว) และปีกกาปิด } (${closeBraces} ตัว) ไม่ครบคู่กัน`);
+      }
+
+      const fullCode = rawLines
+        .map((l) => l.split("//")[0].trim())
+        .filter(Boolean)
+        .join("\n");
+
+      for (const req of requiredChecks) {
+        if (!req.regex.test(fullCode)) {
+          summaryIssues.push(req.failMsg);
+        }
+      }
+
+      return {
+        passed: summaryIssues.length === 0,
+        lineResults,
+        summaryIssues
+      };
+    }
+
+    // -------------------------------------------------------------------------
+    // 2C. PARAMETRIC SELF-WRITTEN CODE CHALLENGES WITH CLEAR INPUT/OUTPUT SPECS
+    // -------------------------------------------------------------------------
+    function generateParametricCodeChallenge(stageId) {
+      // Stage 0: Program structure & exact Output specification
+      if (stageId === 0) {
+        const sub = randInt(0, 1);
+        if (sub === 0) {
+          const msg = pickOne(MSG_POOL);
+          const num = randInt(10, 99);
+          const expectedOut = `${msg} ${num}`;
+          return {
+            id: `CODE-S0-OUT-${msg}-${num}`,
+            type: "code",
+            question: `เขียนโปรแกรมภาษา C ฉบับสมบูรณ์เพื่อแสดงข้อความ "${expectedOut}" ออกทางหน้าจอ`,
+            specItems: [
+              `ผนวกไลบรารีมาตรฐานด้วย #include <stdio.h> และเปิดฟังก์ชันหลัก int main()`,
+              `ใช้คำสั่ง printf แสดงข้อความ "${expectedOut}" (จะใส่ \\n ต่อท้ายหรือไม่ก็ได้)`,
+              `ปิดท้ายโปรแกรมด้วย return 0; และปีกกาปิด }`
+            ],
+            sampleInput: "ไม่มี (กำหนดข้อความในคำสั่ง printf)",
+            expectedOutput: expectedOut,
+            initialLines: ["", "", "", "", ""],
+            sampleSolution: [
+              "#include <stdio.h>",
+              "int main() {",
+              `    printf("${expectedOut}\\n");`,
+              "    return 0;",
+              "}"
+            ],
+            explanation: `โปรแกรมภาษา C ขั้นต่ำต้องประกอบด้วย #include <stdio.h>, int main() { ... }, คำสั่ง printf("${expectedOut}"); และ return 0;`,
+            evaluate: (lines) =>
+              evaluateLineByLineCCode(lines, {
+                requiredChecks: [
+                  { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                  { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                  {
+                    regex: new RegExp(`printf\\s*\\(\\s*"${expectedOut}(?:\\\\n)?"\\s*\\)\\s*;`),
+                    failMsg: `ต้องใช้คำสั่ง printf แสดงผลลัพธ์ "${expectedOut}" ให้ตรงตามโจทย์`
+                  },
+                  { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+                ]
+              })
+          };
+        }
+
+        const n1 = randInt(1, 9);
+        const n2 = randInt(10, 99);
+        return {
+          id: `CODE-S0-TWOLINES-${n1}-${n2}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C ฉบับสมบูรณ์เพื่อแสดงตัวเลข 2 ค่าคั่นด้วยช่องว่างตามตัวอย่าง Output`,
+          specItems: [
+            `เขียนโครงสร้างโปรแกรมภาษา C ให้ครบถ้วนตั้งแต่ #include <stdio.h> จนถึง return 0;`,
+            `แสดงตัวเลข ${n1} และ ${n2} คั่นด้วยช่องว่าง 1 ช่องในบรรทัดเดียวกัน`
+          ],
+          sampleInput: "ไม่มี",
+          expectedOutput: `${n1} ${n2}`,
+          initialLines: ["", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    printf("${n1} ${n2}\\n");`,
+            "    return 0;",
+            "}"
+          ],
+          explanation: `สามารถใช้คำสั่ง printf("${n1} ${n2}\\n"); หรือ printf("%d %d", ${n1}, ${n2}); เพื่อแสดงผลลัพธ์ ${n1} ${n2}`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                {
+                  regex: new RegExp(`printf\\s*\\([^;]*${n1}[^;]*${n2}[^;]*\\)\\s*;`),
+                  failMsg: `คำสั่ง printf ต้องแสดงค่า ${n1} และ ${n2} ตามตัวอย่าง Output`
+                },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 1: Variables, Data Types & Assignment (e.g. Output: 9    4)
+      if (stageId === 1) {
+        const sub = randInt(0, 1);
+        const [v1, v2] = pickTwoDistinct(VAR_POOL_INT);
+
+        if (sub === 0) {
+          const initVal = randInt(2, 8);
+          const updatedVal = initVal + randInt(3, 12);
+          return {
+            id: `CODE-S1-COPY-${v1}-${v2}-${initVal}-${updatedVal}`,
+            type: "code",
+            question: `เขียนโปรแกรมภาษา C ทดสอบการคัดลอกค่าตัวแปรตามข้อกำหนดเพื่อให้ได้ Output ตามตัวอย่าง`,
+            specItems: [
+              `ประกาศตัวแปรจำนวนเต็ม int ${v1} = ${initVal};`,
+              `ประกาศตัวแปร int ${v2} = ${v1}; เพื่อคัดลอกค่าเริ่มต้น`,
+              `เปลี่ยนค่าตัวแปร ${v1} เป็น ${updatedVal} (${v1} = ${updatedVal};)`,
+              `แสดงค่า ${v1} และ ${v2} คั่นด้วยช่องว่างด้วยคำสั่ง printf("%d %d", ${v1}, ${v2});`
+            ],
+            sampleInput: "ไม่มี (กำหนดค่าในโค้ด)",
+            expectedOutput: `${updatedVal}    ${initVal}`,
+            initialLines: ["", "", "", "", "", "", ""],
+            sampleSolution: [
+              "#include <stdio.h>",
+              "int main() {",
+              `    int ${v1} = ${initVal};`,
+              `    int ${v2} = ${v1};`,
+              `    ${v1} = ${updatedVal};`,
+              `    printf("%d %d", ${v1}, ${v2});`,
+              "    return 0;",
+              "}"
+            ],
+            explanation: `เมื่อกำหนด ${v2} = ${v1} ตัวแปร ${v2} จะเก็บสำเนาค่า ${initVal} ไว้ แม้ภายหลัง ${v1} จะเปลี่ยนเป็น ${updatedVal} ผลลัพธ์ที่พิมพ์จึงเป็น ${updatedVal} และ ${initVal}`,
+            evaluate: (lines) =>
+              evaluateLineByLineCCode(lines, {
+                requiredChecks: [
+                  { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                  { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                  { regex: new RegExp(`int\\s+${v1}\\s*=\\s*${initVal}\\s*;`), failMsg: `ต้องประกาศ int ${v1} = ${initVal};` },
+                  { regex: new RegExp(`int\\s+${v2}\\s*=\\s*${v1}\\s*;`), failMsg: `ต้องประกาศ int ${v2} = ${v1};` },
+                  { regex: new RegExp(`${v1}\\s*=\\s*${updatedVal}\\s*;`), failMsg: `ต้องกำหนดค่าใหม่ ${v1} = ${updatedVal};` },
+                  { regex: new RegExp(`printf\\s*\\(\\s*"%d\\s+%d(?:\\\\n)?"\\s*,\\s*${v1}\\s*,\\s*${v2}\\s*\\)\\s*;`), failMsg: `ต้องใช้ printf("%d %d", ${v1}, ${v2});` },
+                  { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+                ]
+              })
+          };
+        }
+
+        const startVal = randInt(4, 15);
+        const addVal = randInt(3, 10);
+        const finalVal = startVal + addVal;
+        return {
+          id: `CODE-S1-ACC-${v1}-${startVal}-${addVal}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C ประกาศตัวแปรและบวกเพิ่มค่าตัวแปรด้วยตนเองเพื่อให้ได้ Output ตามตัวอย่าง`,
+          specItems: [
+            `ประกาศตัวแปรจำนวนเต็ม int ${v1} = ${startVal};`,
+            `เพิ่มค่าตัวแปรขึ้นอีก ${addVal} ด้วยคำสั่ง ${v1} = ${v1} + ${addVal};`,
+            `แสดงผลลัพธ์สุดท้ายของ ${v1} ออกทางหน้าจอด้วย printf("%d", ${v1});`
+          ],
+          sampleInput: "ไม่มี (กำหนดค่าในโค้ด)",
+          expectedOutput: `${finalVal}`,
+          initialLines: ["", "", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    int ${v1} = ${startVal};`,
+            `    ${v1} = ${v1} + ${addVal};`,
+            `    printf("%d", ${v1});`,
+            "    return 0;",
+            "}"
+          ],
+          explanation: `คำสั่ง ${v1} = ${v1} + ${addVal}; นำค่า ${startVal} + ${addVal} ได้ ${finalVal} แล้วบันทึกกลับลงในตัวแปร ${v1}`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                { regex: new RegExp(`int\\s+${v1}\\s*=\\s*${startVal}\\s*;`), failMsg: `ต้องประกาศ int ${v1} = ${startVal};` },
+                { regex: new RegExp(`${v1}\\s*=\\s*${v1}\\s*\\+\\s*${addVal}\\s*;`), failMsg: `ต้องเขียนคำสั่ง ${v1} = ${v1} + ${addVal};` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"%d(?:\\\\n)?"\\s*,\\s*${v1}\\s*\\)\\s*;`), failMsg: `ต้องแสดงค่า ${v1} ด้วย printf("%d", ${v1});` },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 2: printf and scanf
+      if (stageId === 2) {
+        const [v1, v2] = pickTwoDistinct(VAR_POOL_INT);
+        const s1 = randInt(5, 19);
+        const s2 = randInt(2, 14);
+        return {
+          id: `CODE-S2-SCANF-${v1}-${v2}-${s1}-${s2}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C รับจำนวนเต็ม 2 ค่าจากแป้นพิมพ์แล้วแสดงสมการผลบวกตามตัวอย่าง Output`,
+          specItems: [
+            `ประกาศตัวแปรจำนวนเต็ม 2 ตัวชื่อ ${v1} และ ${v2}`,
+            `ใช้คำสั่ง scanf("%d %d", &${v1}, &${v2}); เพื่อรับค่าจากผู้ใช้`,
+            `ใช้คำสั่ง printf("%d+%d=%d", ${v1}, ${v2}, ${v1} + ${v2}); เพื่อแสดงสมการผลบวก`
+          ],
+          sampleInput: `${s1} ${s2}`,
+          expectedOutput: `${s1}+${s2}=${s1 + s2}`,
+          initialLines: ["", "", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    int ${v1}, ${v2};`,
+            `    scanf("%d %d", &${v1}, &${v2});`,
+            `    printf("%d+%d=%d", ${v1}, ${v2}, ${v1} + ${v2});`,
+            "    return 0;",
+            "}"
+          ],
+          explanation: `ต้องใช้ & นำหน้าชื่อตัวแปรทั้งสองใน scanf และจับคู่ %d ให้ครบทั้ง 3 ตำแหน่งใน printf เพื่อให้ได้รูปแบบ ${s1}+${s2}=${s1 + s2}`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                { regex: new RegExp(`int\\s+[^;]*\\b${v1}\\b[^;]*\\b${v2}\\b[^;]*;`), failMsg: `ต้องประกาศตัวแปร int ${v1} และ ${v2}` },
+                { regex: new RegExp(`scanf\\s*\\(\\s*"%d\\s+%d"\\s*,\\s*&${v1}\\s*,\\s*&${v2}\\s*\\)\\s*;`), failMsg: `ต้องรับค่าด้วย scanf("%d %d", &${v1}, &${v2});` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"%d\\+%d=%d(?:\\\\n)?"\\s*,\\s*${v1}\\s*,\\s*${v2}\\s*,\\s*${v1}\\s*\\+\\s*${v2}\\s*\\)\\s*;`), failMsg: `ต้องแสดงผลด้วย printf("%d+%d=%d", ${v1}, ${v2}, ${v1} + ${v2});` },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 3: Operators (/, %, float cast)
+      if (stageId === 3) {
+        const [v1, v2] = pickTwoDistinct(VAR_POOL_INT);
+        const dividend = randInt(13, 29);
+        const divisor = randInt(3, 5);
+        const qInt = Math.floor(dividend / divisor);
+        const rem = dividend % divisor;
+        const qFloat = (dividend / divisor).toFixed(1);
+
+        return {
+          id: `CODE-S3-OP-${v1}-${v2}-${dividend}-${divisor}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C คำนวณผลหารจำนวนเต็ม เศษจากการหาร และผลหารทศนิยมตามตัวอย่าง Output`,
+          specItems: [
+            `ประกาศตัวแปร int ${v1} = ${dividend}; และ int ${v2} = ${divisor};`,
+            `แสดงผลลัพธ์ 3 ค่าคั่นด้วยช่องว่างในบรรทัดเดียว ได้แก่ ${v1} / ${v2}, ${v1} % ${v2} และ (float)${v1} / ${v2} (ทศนิยม 1 ตำแหน่ง %.1f)`
+          ],
+          sampleInput: "ไม่มี (กำหนดค่าในโค้ด)",
+          expectedOutput: `${qInt} ${rem} ${qFloat}`,
+          initialLines: ["", "", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    int ${v1} = ${dividend}, ${v2} = ${divisor};`,
+            `    printf("%d %d %.1f", ${v1} / ${v2}, ${v1} % ${v2}, (float)${v1} / ${v2});`,
+            "    return 0;",
+            "}"
+          ],
+          explanation: `ใช้ %d สำหรับ ${v1} / ${v2} (${qInt}) และ ${v1} % ${v2} (${rem}) และใช้ %.1f สำหรับ (float)${v1} / ${v2} (${qFloat})`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                { regex: new RegExp(`\\b${v1}\\b\\s*=\\s*${dividend}`), failMsg: `ต้องกำหนดค่า ${v1} = ${dividend}` },
+                { regex: new RegExp(`\\b${v2}\\b\\s*=\\s*${divisor}`), failMsg: `ต้องกำหนดค่า ${v2} = ${divisor}` },
+                { regex: new RegExp(`${v1}\\s*/\\s*${v2}`), failMsg: `ต้องมีการคำนวณหารจำนวนเต็ม ${v1} / ${v2}` },
+                { regex: new RegExp(`${v1}\\s*%\\s*${v2}`), failMsg: `ต้องมีการคำนวณหารเอาเศษ ${v1} % ${v2}` },
+                { regex: /%\.1f/, failMsg: "ต้องระบุ %.1f ใน printf สำหรับผลหารทศนิยม 1 ตำแหน่ง" },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 4: if statement
+      if (stageId === 4) {
+        const v = pickOne(VAR_POOL_INT);
+        const threshold = randInt(18, 60);
+        const sampleVal = threshold + randInt(2, 15);
+        const [m1, m2] = pickTwoDistinct(MSG_POOL);
+
+        return {
+          id: `CODE-S4-IF-${v}-${threshold}-${m1}-${m2}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C รับค่าจำนวนเต็มเพื่อตรวจสอบเงื่อนไขด้วยคำสั่ง if ตามตัวอย่าง Input / Output`,
+          specItems: [
+            `ประกาศตัวแปร int ${v}; และรับค่าจากแป้นพิมพ์ด้วย scanf("%d", &${v});`,
+            `ใช้คำสั่ง if (${v} >= ${threshold}) เพื่อแสดงข้อความ "${m1}" เมื่อเงื่อนไขเป็นจริง`,
+            `นอกบล็อก if ให้แสดงข้อความ "${m2}" เสมอไม่ว่าเงื่อนไขจะเป็นจริงหรือเท็จ`
+          ],
+          sampleInput: `${sampleVal}`,
+          expectedOutput: `${m1}\n${m2}`,
+          initialLines: ["", "", "", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    int ${v};`,
+            `    scanf("%d", &${v});`,
+            `    if (${v} >= ${threshold}) {`,
+            `        printf("${m1}\\n");`,
+            "    }",
+            `    printf("${m2}\\n");`,
+            "    return 0;",
+            "}"
+          ],
+          explanation: `เมื่อป้อนค่า ${sampleVal} ซึ่ง >= ${threshold} เงื่อนไข if เป็นจริงจึงพิมพ์ ${m1} และทำคำสั่งนอกบล็อกพิมพ์ ${m2} ต่อท้าย`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                { regex: new RegExp(`int\\s+${v}\\s*;`), failMsg: `ต้องประกาศตัวแปร int ${v};` },
+                { regex: new RegExp(`scanf\\s*\\(\\s*"%d"\\s*,\\s*&${v}\\s*\\)\\s*;`), failMsg: `ต้องรับค่าด้วย scanf("%d", &${v});` },
+                { regex: new RegExp(`if\\s*\\(\\s*${v}\\s*>=\\s*${threshold}\\s*\\)`), failMsg: `ต้องเขียนเงื่อนไข if (${v} >= ${threshold})` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"${m1}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ต้องแสดงข้อความ "${m1}" ในเงื่อนไข if` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"${m2}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ต้องแสดงข้อความ "${m2}" นอกบล็อก if` },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 5: if-else & else if
+      if (stageId === 5) {
+        const v = pickOne(VAR_POOL_INT);
+        const [mEven, mOdd] = pickTwoDistinct(MSG_POOL);
+        const sampleEven = randInt(4, 40) * 2;
+
+        return {
+          id: `CODE-S5-IFELSE-${v}-${mEven}-${mOdd}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C ตรวจสอบเลขคู่หรือเลขคี่ด้วยโครงสร้าง if-else ตามตัวอย่าง Input / Output`,
+          specItems: [
+            `ประกาศตัวแปร int ${v}; และรับค่าจากแป้นพิมพ์ด้วย scanf("%d", &${v});`,
+            `ใช้คำสั่ง if (${v} % 2 == 0) แสดงข้อความ "${mEven}"`,
+            `ใช้คำสั่ง else แสดงข้อความ "${mOdd}"`
+          ],
+          sampleInput: `${sampleEven}`,
+          expectedOutput: `${mEven}`,
+          initialLines: ["", "", "", "", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    int ${v};`,
+            `    scanf("%d", &${v});`,
+            `    if (${v} % 2 == 0) {`,
+            `        printf("${mEven}\\n");`,
+            "    } else {",
+            `        printf("${mOdd}\\n");`,
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          explanation: `เงื่อนไข ${v} % 2 == 0 ใช้ตรวจสอบจำนวนคู่ เมื่อป้อน ${sampleEven} ซึ่งเป็นเลขคู่ โปรแกรมจึงทำงานในบล็อก if และพิมพ์ ${mEven}`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                { regex: new RegExp(`int\\s+${v}\\s*;`), failMsg: `ต้องประกาศตัวแปร int ${v};` },
+                { regex: new RegExp(`scanf\\s*\\(\\s*"%d"\\s*,\\s*&${v}\\s*\\)\\s*;`), failMsg: `ต้องรับค่าด้วย scanf("%d", &${v});` },
+                { regex: new RegExp(`if\\s*\\(\\s*${v}\\s*%\\s*2\\s*==\\s*0\\s*\\)`), failMsg: `ต้องเขียนเงื่อนไข if (${v} % 2 == 0)` },
+                { regex: /\belse\b/, failMsg: "ขาดคำสั่ง else สำหรับกรณีเลขคี่" },
+                { regex: new RegExp(`printf\\s*\\(\\s*"${mEven}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ต้องแสดง "${mEven}" เมื่อเป็นเลขคู่` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"${mOdd}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ต้องแสดง "${mOdd}" เมื่อเป็นเลขคี่` },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 6: Logical operators &&, ||
+      if (stageId === 6) {
+        const v = pickOne(VAR_POOL_INT);
+        const low = randInt(10, 20);
+        const high = low + randInt(10, 25);
+        const sampleIn = low + 3;
+        const [mIn, mOut] = pickTwoDistinct(MSG_POOL);
+
+        return {
+          id: `CODE-S6-AND-${v}-${low}-${high}-${mIn}-${mOut}`,
+          type: "code",
+          question: `เขียนโปรแกรมภาษา C ตรวจสอบช่วงตัวเลขด้วยตัวดำเนินการ && ตามตัวอย่าง Input / Output`,
+          specItems: [
+            `ประกาศตัวแปร int ${v}; และรับค่าจากแป้นพิมพ์ด้วย scanf("%d", &${v});`,
+            `ตรวจสอบช่วงด้วยเงื่อนไข if (${v} >= ${low} && ${v} <= ${high}) หากจริงแสดง "${mIn}"`,
+            `หากไม่อยู่ในช่วง (else) ให้แสดงข้อความ "${mOut}"`
+          ],
+          sampleInput: `${sampleIn}`,
+          expectedOutput: `${mIn}`,
+          initialLines: ["", "", "", "", "", "", "", ""],
+          sampleSolution: [
+            "#include <stdio.h>",
+            "int main() {",
+            `    int ${v};`,
+            `    scanf("%d", &${v});`,
+            `    if (${v} >= ${low} && ${v} <= ${high}) {`,
+            `        printf("${mIn}\\n");`,
+            "    } else {",
+            `        printf("${mOut}\\n");`,
+            "    }",
+            "    return 0;",
+            "}"
+          ],
+          explanation: `ช่วงตัวเลขตั้งแต่ ${low} ถึง ${high} ต้องเขียนแยกสองเงื่อนไขเชื่อมด้วย && คือ ${v} >= ${low} && ${v} <= ${high}`,
+          evaluate: (lines) =>
+            evaluateLineByLineCCode(lines, {
+              requiredChecks: [
+                { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+                { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+                { regex: new RegExp(`int\\s+${v}\\s*;`), failMsg: `ต้องประกาศตัวแปร int ${v};` },
+                { regex: new RegExp(`scanf\\s*\\(\\s*"%d"\\s*,\\s*&${v}\\s*\\)\\s*;`), failMsg: `ต้องรับค่าด้วย scanf("%d", &${v});` },
+                { regex: new RegExp(`if\\s*\\(\\s*${v}\\s*>=\\s*${low}\\s*&&\\s*${v}\\s*<=\\s*${high}\\s*\\)`), failMsg: `ต้องเชื่อมช่วงด้วย && คือ if (${v} >= ${low} && ${v} <= ${high})` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"${mIn}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ต้องแสดง "${mIn}" เมื่ออยู่ในช่วง` },
+                { regex: new RegExp(`printf\\s*\\(\\s*"${mOut}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ต้องแสดง "${mOut}" เมื่ออยู่นอกช่วง` },
+                { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+              ]
+            })
+        };
+      }
+
+      // Stage 7: switch with break;
+      const v = pickOne(VAR_POOL_INT);
+      const [m1, m2] = pickTwoDistinct(MSG_POOL);
+      return {
+        id: `CODE-S7-SWITCH-${v}-${m1}-${m2}`,
+        type: "code",
+        question: `เขียนโปรแกรมภาษา C รับหมายเลขตัวเลือกแล้วแยกทำงานด้วยคำสั่ง switch ตามตัวอย่าง Input / Output`,
+        specItems: [
+          `ประกาศตัวแปร int ${v}; และรับค่าจากแป้นพิมพ์ด้วย scanf("%d", &${v});`,
+          `ใช้คำสั่ง switch (${v}) ตรวจสอบกรณี case 1: แสดง "${m1}" แล้วหยุดด้วย break;`,
+          `กรณี case 2: แสดง "${m2}" แล้วหยุดด้วย break; และ default: แสดง "Other"`
+        ],
+        sampleInput: "2",
+        expectedOutput: `${m2}`,
+        initialLines: ["", "", "", "", "", "", "", "", ""],
+        sampleSolution: [
+          "#include <stdio.h>",
+          "int main() {",
+          `    int ${v};`,
+          `    scanf("%d", &${v});`,
+          `    switch (${v}) {`,
+          `        case 1: printf("${m1}"); break;`,
+          `        case 2: printf("${m2}"); break;`,
+          `        default: printf("Other");`,
+          "    }",
+          "    return 0;",
+          "}"
+        ],
+        explanation: `เมื่อป้อนค่า 2 โปรแกรมจะกระโดดไปทำงานที่ case 2: แสดงผล "${m2}" และออกจาก switch ทันทีด้วยคำสั่ง break;`,
+        evaluate: (lines) =>
+          evaluateLineByLineCCode(lines, {
+            requiredChecks: [
+              { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+              { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+              { regex: new RegExp(`int\\s+${v}\\s*;`), failMsg: `ต้องประกาศตัวแปร int ${v};` },
+              { regex: new RegExp(`scanf\\s*\\(\\s*"%d"\\s*,\\s*&${v}\\s*\\)\\s*;`), failMsg: `ต้องรับค่าด้วย scanf("%d", &${v});` },
+              { regex: new RegExp(`switch\\s*\\(\\s*${v}\\s*\\)`), failMsg: `ต้องใช้คำสั่ง switch (${v})` },
+              { regex: /case\s+1\s*:/, failMsg: "ขาดกรณี case 1:" },
+              { regex: new RegExp(`printf\\s*\\(\\s*"${m1}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ขาดคำสั่ง printf("${m1}");` },
+              { regex: /case\s+2\s*:/, failMsg: "ขาดกรณี case 2:" },
+              { regex: new RegExp(`printf\\s*\\(\\s*"${m2}(?:\\\\n)?"\\s*\\)\\s*;`), failMsg: `ขาดคำสั่ง printf("${m2}");` },
+              { regex: /break\s*;/, failMsg: "ต้องมีคำสั่ง break; เพื่อหยุดการทำงานในแต่ละ case" },
+              { regex: /default\s*:/, failMsg: "ขาดกรณี default:" },
+              { regex: /printf\s*\(\s*"Other(?:\\n)?"\s*\)\s*;/, failMsg: 'ขาดคำสั่ง printf("Other");' },
+              { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0;" }
+            ]
+          })
+      };
+    }
+
+    function generateUniqueMCQQuestionForStage(stageId, seenSet, roundSet) {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        const targetStage = stageId === 8 ? randInt(0, 7) : stageId;
+        const q = generateParametricMCQ(targetStage);
+        if (!seenSet.has(q.id) && !roundSet.has(q.id)) {
+          return q;
+        }
+      }
+      const targetStage = stageId === 8 ? randInt(0, 7) : stageId;
+      const q = generateParametricMCQ(targetStage);
+      q.id = `${q.id}-U${Date.now().toString(36).slice(-4)}${randInt(10, 99)}`;
+      return q;
+    }
+
+    function generateUniqueCodeQuestionForStage(stageId, seenSet, roundSet) {
+      for (let attempt = 0; attempt < 300; attempt++) {
+        const targetStage = stageId === 8 ? randInt(0, 7) : stageId;
+        const q = generateParametricCodeChallenge(targetStage);
+        if (!seenSet.has(q.id) && !roundSet.has(q.id)) {
+          return q;
+        }
+      }
+      const targetStage = stageId === 8 ? randInt(0, 7) : stageId;
+      const q = generateParametricCodeChallenge(targetStage);
+      q.id = `${q.id}-U${Date.now().toString(36).slice(-4)}${randInt(10, 99)}`;
+      return q;
+    }
+
+    function getDefaultCodeCountForTotal(totalCount) {
+      const n = Math.max(1, Math.min(100, parseInt(totalCount, 10) || 10));
+      if (n === 1) return 1;
+      return Math.max(1, Math.round(n * 0.3));
+    }
+
+    // =========================================================================
+    // 3. MULTI-USER PROFILE ISOLATION & LOCALSTORAGE PERSISTENCE
+    // =========================================================================
+    const PROFILES_REGISTRY_KEY = "c_academic_308_131_profiles_registry_v2";
+    const ACTIVE_PROFILE_KEY = "c_academic_308_131_active_profile_v2";
+    const PROFILE_DATA_PREFIX = "c_academic_308_131_user_data_v2_";
+
+    let activeProfile = {
+      id: "default",
+      name: "ผู้เรียนทั่วไป"
+    };
+
+    let appState = {
+      unlockedStage: 0,
+      completedStages: [],
+      xp: 0,
+      passedHashes: [],
+      seenHashes: [],
+      unlockAllMode: false
+    };
+
+    let currentStageId = 0;
+    let currentStep = "learn";
+    let botHistories = {};
+    let activeSampleTopic = 0;
+
+    let quizSession = {
+      stageId: 0,
+      targetCount: 10,
+      roundNumber: 1,
+      questions: [],
+      currentIndex: 0,
+      selectedOption: null,
+      codeLines: [],
+      codeEvalReport: null,
+      isAnswered: false,
+      roundResults: [],
+      passedInCurrentRun: 0
+    };
+
+    function getDefaultAppState() {
+      return {
+        unlockedStage: 0,
+        completedStages: [],
+        xp: 0,
+        passedHashes: [],
+        seenHashes: [],
+        unlockAllMode: false
+      };
+    }
+
+    function getProfilesRegistry() {
+      try {
+        const raw = localStorage.getItem(PROFILES_REGISTRY_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (!Array.isArray(list) || list.length === 0) {
+          return [{ id: "default", name: "ผู้เรียนทั่วไป", updatedAt: Date.now() }];
+        }
+        return list;
+      } catch (e) {
+        return [{ id: "default", name: "ผู้เรียนทั่วไป", updatedAt: Date.now() }];
+      }
+    }
+
+    function saveProfilesRegistry(list) {
+      try {
+        localStorage.setItem(PROFILES_REGISTRY_KEY, JSON.stringify(list));
+      } catch (e) {
+        // Ignore storage errors
+      }
+    }
+
+    function sanitizeProfileId(rawId) {
+      const cleaned = String(rawId || "")
+        .trim()
+        .replace(/[^a-zA-Z0-9ก-๙_-]/g, "_")
+        .slice(0, 40);
+      return cleaned || "default";
+    }
+
+    function loadState() {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const urlStudent = urlParams.get("student");
+        const urlName = urlParams.get("name");
+
+        if (urlStudent) {
+          const pid = sanitizeProfileId(urlStudent);
+          const reg = getProfilesRegistry();
+          const existing = reg.find((p) => p.id === pid);
+          activeProfile = {
+            id: pid,
+            name: urlName ? urlName.trim() : existing ? existing.name : `รหัส ${pid}`
+          };
+          localStorage.setItem(ACTIVE_PROFILE_KEY, JSON.stringify(activeProfile));
+          if (!existing) {
+            reg.push({ id: activeProfile.id, name: activeProfile.name, updatedAt: Date.now() });
+            saveProfilesRegistry(reg);
+          }
+        } else {
+          const savedActive = localStorage.getItem(ACTIVE_PROFILE_KEY);
+          if (savedActive) {
+            activeProfile = JSON.parse(savedActive);
+          }
+        }
+
+        const saved = localStorage.getItem(PROFILE_DATA_PREFIX + activeProfile.id);
+        if (saved) {
+          appState = { ...getDefaultAppState(), ...JSON.parse(saved) };
+        } else {
+          appState = getDefaultAppState();
+        }
+      } catch (e) {
+        appState = getDefaultAppState();
+      }
+      updateHeaderUI();
+    }
+
+    function saveState() {
+      try {
+        if (appState.seenHashes.length > 5000) {
+          appState.seenHashes = appState.seenHashes.slice(-5000);
+        }
+        localStorage.setItem(PROFILE_DATA_PREFIX + activeProfile.id, JSON.stringify(appState));
+
+        const reg = getProfilesRegistry();
+        const idx = reg.findIndex((p) => p.id === activeProfile.id);
+        const entry = {
+          id: activeProfile.id,
+          name: activeProfile.name,
+          xp: appState.xp,
+          unlockedStage: appState.unlockedStage,
+          updatedAt: Date.now()
+        };
+        if (idx >= 0) reg[idx] = entry;
+        else reg.push(entry);
+        saveProfilesRegistry(reg);
+      } catch (e) {
+        // Ignore storage errors
+      }
+      updateHeaderUI();
+    }
+
+    function switchToProfile(profileId, profileName) {
+      const pid = sanitizeProfileId(profileId);
+      const pname = (profileName || "").trim() || (pid === "default" ? "ผู้เรียนทั่วไป" : `รหัส ${pid}`);
+      activeProfile = { id: pid, name: pname };
+      localStorage.setItem(ACTIVE_PROFILE_KEY, JSON.stringify(activeProfile));
+      botHistories = {};
+
+      try {
+        const saved = localStorage.getItem(PROFILE_DATA_PREFIX + pid);
+        appState = saved ? { ...getDefaultAppState(), ...JSON.parse(saved) } : getDefaultAppState();
+      } catch (e) {
+        appState = getDefaultAppState();
+      }
+
+      saveState();
+      renderProfileModal();
+      goHome();
+      showToast(`เปลี่ยนบัญชีผู้เรียนเป็น "${activeProfile.name}" เรียบร้อยแล้ว ประวัติการเรียนแยกอิสระ`);
+    }
+
+    function handleCreateOrSwitchProfile(e) {
+      e.preventDefault();
+      const idVal = document.getElementById("input-student-id").value;
+      const nameVal = document.getElementById("input-student-name").value;
+      if (!idVal.trim()) return;
+      document.getElementById("input-student-id").value = "";
+      document.getElementById("input-student-name").value = "";
+      switchToProfile(idVal, nameVal);
+    }
+
+    function renderProfileModal() {
+      document.getElementById("modal-active-profile-title").textContent =
+        `${activeProfile.name} (ID: ${activeProfile.id})`;
+
+      const baseUrl = window.location.href.split("?")[0];
+      const directLink = `${baseUrl}?student=${encodeURIComponent(activeProfile.id)}&name=${encodeURIComponent(activeProfile.name)}`;
+      document.getElementById("modal-active-profile-link").textContent = `ลิงก์ตรงสำหรับบุ๊กมาร์ก: ${directLink}`;
+
+      const reg = getProfilesRegistry();
+      const listEl = document.getElementById("saved-profiles-list");
+      listEl.innerHTML = reg
+        .map((p) => {
+          const isCurrent = p.id === activeProfile.id;
+          return `
+            <div class="p-3 border ${isCurrent ? "border-2 border-ink-950 bg-ink-50" : "border-ink-300 bg-white"} flex items-center justify-between gap-2">
+              <div>
+                <div class="font-bold text-ink-950">${escapeHtml(p.name)} <span class="font-mono text-xs text-ink-500">(${escapeHtml(p.id)})</span></div>
+                <div class="text-[11px] font-mono text-ink-600">ระดับบทที่ ${p.unlockedStage ?? 0}/8 | คะแนน ${(p.xp ?? 0).toLocaleString()}</div>
+              </div>
+              ${
+                isCurrent
+                  ? `<span class="px-2.5 py-1 bg-ink-950 text-white text-[11px] font-mono font-bold">[กำลังใช้งาน]</span>`
+                  : `<button type="button" onclick="switchToProfile('${escapeAttr(p.id)}', '${escapeAttr(p.name)}')" class="px-3 py-1.5 bg-white hover:bg-ink-950 hover:text-white border border-ink-950 text-xs font-bold">เลือกบัญชีนี้</button>`
+              }
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function copyStudentDirectLink() {
+      const baseUrl = window.location.href.split("?")[0];
+      const directLink = `${baseUrl}?student=${encodeURIComponent(activeProfile.id)}&name=${encodeURIComponent(activeProfile.name)}`;
+      copyTextFallback(directLink, "คัดลอกลิงก์ส่วนตัวของรหัสผู้เรียนนี้เรียบร้อยแล้ว");
+    }
+
+    function exportCurrentProfileCode() {
+      const payload = {
+        profile: activeProfile,
+        state: appState
+      };
+      const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(payload))));
+      copyTextFallback(encoded, "สร้างและคัดลอกรหัสสำรองข้อมูลความก้าวหน้าลงคลิปบอร์ดแล้ว");
+    }
+
+    function toggleImportBox() {
+      document.getElementById("import-profile-box").classList.toggle("hidden");
+    }
+
+    function importProfileFromCode() {
+      const raw = document.getElementById("import-code-textarea").value.trim();
+      if (!raw) return;
+      try {
+        const decoded = JSON.parse(decodeURIComponent(escape(atob(raw))));
+        if (!decoded || !decoded.profile || !decoded.state) throw new Error("INVALID");
+        const pid = sanitizeProfileId(decoded.profile.id);
+        activeProfile = { id: pid, name: decoded.profile.name || `รหัส ${pid}` };
+        appState = { ...getDefaultAppState(), ...decoded.state };
+        localStorage.setItem(ACTIVE_PROFILE_KEY, JSON.stringify(activeProfile));
+        saveState();
+        document.getElementById("import-code-textarea").value = "";
+        document.getElementById("import-profile-box").classList.add("hidden");
+        renderProfileModal();
+        goHome();
+        showToast(`นำเข้าข้อมูลของ "${activeProfile.name}" สำเร็จเรียบร้อยแล้ว`);
+      } catch (err) {
+        showToast("รหัสสำรองข้อมูลไม่ถูกต้อง กรุณาตรวจสอบและลองใหม่อีกครั้ง");
+      }
+    }
+
+    function copyTextFallback(text, successMsg) {
+      const tempInput = document.createElement("textarea");
+      tempInput.value = text;
+      document.body.appendChild(tempInput);
+      tempInput.select();
+      try {
+        document.execCommand("copy");
+        showToast(successMsg);
+      } catch (e) {
+        showToast("ไม่สามารถคัดลอกอัตโนมัติได้ กรุณาคัดลอกด้วยตนเอง");
+      }
+      document.body.removeChild(tempInput);
+    }
+
+    function toggleUnlockAll() {
+      appState.unlockAllMode = !appState.unlockAllMode;
+      saveState();
+      renderMissionMap();
+      showToast(
+        appState.unlockAllMode
+          ? "เปิดโหมดเปิดดูทุกบทเรียนอิสระแล้ว สามารถเลือกศึกษาบทใดก็ได้"
+          : "ปิดโหมดเปิดดูทุกบทเรียนอิสระแล้ว กลับสู่ระบบการเรียนแบบไต่ระดับตามลำดับ"
+      );
+    }
+
+    function showToast(msg) {
+      const banner = document.getElementById("toast-banner");
+      document.getElementById("toast-msg").textContent = msg;
+      banner.classList.remove("hidden");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        banner.classList.add("hidden");
+      }, 4000);
+    }
+
+    function hideToast() {
+      document.getElementById("toast-banner").classList.add("hidden");
+    }
+
+    function updateHeaderUI() {
+      const profLabel = document.getElementById("header-profile-name");
+      if (profLabel) profLabel.textContent = activeProfile.name;
+
+      document.getElementById("header-level").textContent = `บทที่ ${appState.unlockedStage} / 8`;
+      document.getElementById("header-xp").textContent = `${appState.xp.toLocaleString()} / 1,700`;
+      const unlockText = document.getElementById("unlock-text");
+      const unlockBtn = document.getElementById("unlock-all-btn");
+      if (appState.unlockAllMode) {
+        unlockText.textContent = "โหมดเปิดดูทุกบทเรียน: เปิด";
+        unlockBtn.classList.add("bg-ink-950", "text-white", "border-ink-950");
+        unlockBtn.classList.remove("bg-white", "text-ink-950");
+      } else {
+        unlockText.textContent = "โหมดเปิดดูทุกบทเรียน: ปิด";
+        unlockBtn.classList.remove("bg-ink-950", "text-white", "border-ink-950");
+        unlockBtn.classList.add("bg-white", "text-ink-950");
+      }
+
+      const statPassed = document.getElementById("stat-passed-unique");
+      const statSeen = document.getElementById("stat-seen-hashes");
+      if (statPassed) statPassed.textContent = `${appState.passedHashes.length.toLocaleString()} ข้อ`;
+      if (statSeen) statSeen.textContent = `${appState.seenHashes.length.toLocaleString()} รายการ`;
+    }
+
+    // =========================================================================
+    // 4. CURRICULUM MAP & STAGE NAVIGATION
+    // =========================================================================
+    function goHome() {
+      document.getElementById("view-stage").classList.add("hidden");
+      document.getElementById("view-map").classList.remove("hidden");
+      renderMissionMap();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function continueCurrentStage() {
+      openStage(appState.unlockedStage);
+    }
+
+    function renderMissionMap() {
+      const completedCount = appState.completedStages.length;
+      const totalStages = STAGES.length;
+      const pct = Math.round((completedCount / totalStages) * 100);
+
+      document.getElementById("map-progress-text").textContent =
+        `ผ่านแล้ว ${completedCount} จาก ${totalStages} บทเรียน (${pct}%)`;
+      document.getElementById("map-progress-bar").style.width = `${pct}%`;
+
+      const grid = document.getElementById("stages-grid");
+      grid.innerHTML = STAGES.map((stage) => {
+        const isCompleted = appState.completedStages.includes(stage.id);
+        const isUnlocked = appState.unlockAllMode || stage.id <= appState.unlockedStage;
+        const isCurrent = stage.id === appState.unlockedStage && !isCompleted;
+
+        let statusBadge = `<span class="px-2 py-0.5 border border-ink-300 bg-ink-100 text-ink-500 text-[11px] font-mono">[ยังไม่ปลดล็อก]</span>`;
+        let cardBorder = "border border-ink-300 bg-ink-50 opacity-75";
+        let btnHtml = `<button disabled class="w-full py-2 px-3 bg-ink-200 text-ink-500 text-xs font-bold border border-ink-300 cursor-not-allowed">ต้องผ่านบทเรียนก่อนหน้า</button>`;
+
+        if (isCompleted) {
+          statusBadge = `<span class="px-2 py-0.5 bg-ink-950 text-white text-[11px] font-mono font-bold">[ผ่านเกณฑ์แล้ว]</span>`;
+          cardBorder = "border-2 border-ink-950 bg-white";
+          btnHtml = `<button onclick="openStage(${stage.id})" class="w-full py-2 px-3 bg-white hover:bg-ink-950 hover:text-white text-ink-950 text-xs font-bold border border-ink-950 transition-colors">ทบทวนเนื้อหาและทำโจทย์เพิ่ม</button>`;
+        } else if (isUnlocked) {
+          statusBadge = isCurrent
+            ? `<span class="px-2 py-0.5 border border-ink-950 bg-ink-100 text-ink-950 text-[11px] font-mono font-bold">[บทเรียนปัจจุบัน]</span>`
+            : `<span class="px-2 py-0.5 border border-ink-950 bg-white text-ink-950 text-[11px] font-mono font-bold">[เปิดให้ศึกษา]</span>`;
+          cardBorder = "border-2 border-ink-950 bg-white";
+          btnHtml = `<button onclick="openStage(${stage.id})" class="w-full py-2.5 px-3 bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold border border-ink-950 transition-colors">เข้าสู่บทเรียนและแบบทดสอบ &rarr;</button>`;
+        }
+
+        return `
+          <div class="${cardBorder} p-5 flex flex-col justify-between gap-4">
+            <div class="space-y-2.5">
+              <div class="flex items-center justify-between gap-2">
+                <span class="text-xs font-mono font-bold text-ink-950">${stage.badge}</span>
+                ${statusBadge}
+              </div>
+              <h3 class="text-base font-bold text-ink-950 leading-snug">${stage.title}</h3>
+              <p class="text-xs text-ink-700 leading-relaxed">${stage.subtitle}</p>
+            </div>
+            <div class="space-y-3 pt-2 border-t border-ink-200">
+              <div class="flex items-center justify-between text-[11px] font-mono text-ink-600">
+                <span>คะแนนรางวัล: +${stage.xp} คะแนน</span>
+                <span>แบบทดสอบ: ${stage.quizCount} ข้อ</span>
+              </div>
+              ${btnHtml}
+            </div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openStage(stageId) {
+      const isUnlocked = appState.unlockAllMode || stageId <= appState.unlockedStage;
+      if (!isUnlocked) {
+        showToast("กรุณาทำแบบทดสอบของบทเรียนก่อนหน้าให้ผ่านครบทุกข้อก่อน");
+        return;
+      }
+
+      currentStageId = stageId;
+      const stage = STAGES.find((s) => s.id === stageId);
+
+      document.getElementById("stage-badge").textContent = stage.badge;
+      document.getElementById("stage-xp-badge").textContent = `+${stage.xp} คะแนน`;
+      document.getElementById("stage-combo-badge").textContent = `คลังโจทย์สุ่ม: ${stage.comboDisplay}`;
+      document.getElementById("stage-title").textContent = stage.title;
+      document.getElementById("quiz-count-label").textContent = stage.quizCount;
+
+      const presetEl = document.getElementById("custom-quiz-count-preset");
+      const countInputEl = document.getElementById("custom-quiz-count");
+      const codeInputEl = document.getElementById("custom-code-count");
+      if (presetEl && countInputEl && codeInputEl) {
+        const defaultCountStr = String(stage.quizCount);
+        if (["5", "10", "15", "20"].includes(defaultCountStr)) {
+          presetEl.value = defaultCountStr;
+        } else {
+          presetEl.value = "custom";
+        }
+        countInputEl.value = stage.quizCount;
+        codeInputEl.value = getDefaultCodeCountForTotal(stage.quizCount);
+        codeInputEl.max = stage.quizCount;
+        updateQuizBreakdownDisplay();
+      }
+
+      renderLessonContent(stage);
+      initBotForStage(stage);
+
+      document.getElementById("view-map").classList.add("hidden");
+      document.getElementById("view-stage").classList.remove("hidden");
+      switchStageStep("learn");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function switchStageStep(step) {
+      currentStep = step;
+      const containers = {
+        learn: document.getElementById("step-learn-container"),
+        tutor: document.getElementById("step-tutor-container"),
+        quiz: document.getElementById("step-quiz-container")
+      };
+      const tabs = {
+        learn: document.getElementById("tab-learn"),
+        tutor: document.getElementById("tab-tutor"),
+        quiz: document.getElementById("tab-quiz")
+      };
+
+      Object.keys(containers).forEach((key) => {
+        if (key === step) {
+          containers[key].classList.remove("hidden");
+          tabs[key].classList.add("bg-ink-950", "text-white");
+          tabs[key].classList.remove("bg-white", "text-ink-950");
+        } else {
+          containers[key].classList.add("hidden");
+          tabs[key].classList.remove("bg-ink-950", "text-white");
+          tabs[key].classList.add("bg-white", "text-ink-950");
+        }
+      });
+    }
+
+    // =========================================================================
+    // 5. LESSON CONTENT RENDERER
+    // =========================================================================
+    function renderLessonContent(stage) {
+      const goalsHtml = stage.goals
+        .map((g, i) => `<li class="text-xs sm:text-sm text-ink-800">${i + 1}. ${escapeHtml(g)}</li>`)
+        .join("");
+
+      const wrongRightHtml = stage.wrongRight
+        .map(
+          (item) => `
+          <div class="border border-ink-950 bg-white p-4 space-y-3">
+            <div class="text-xs sm:text-sm font-bold text-ink-950 border-b border-ink-200 pb-1.5">
+              ${escapeHtml(item.rule)}
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div class="border border-ink-400 bg-ink-50 p-3">
+                <div class="text-[11px] font-mono font-bold text-ink-700 mb-1">[รูปแบบที่ผิดพลาด]</div>
+                <pre class="font-mono text-xs text-ink-950 overflow-x-auto leading-relaxed">${escapeHtml(item.wrong)}</pre>
+              </div>
+              <div class="border-2 border-ink-950 bg-white p-3">
+                <div class="text-[11px] font-mono font-bold text-ink-950 mb-1">[รูปแบบที่ถูกต้อง]</div>
+                <pre class="font-mono text-xs text-ink-950 overflow-x-auto leading-relaxed">${escapeHtml(item.right)}</pre>
+              </div>
+            </div>
+            <p class="text-xs text-ink-700 leading-relaxed">
+              <strong>คำอธิบายเพิ่มเติม:</strong> ${escapeHtml(item.note)}
+            </p>
+          </div>
+        `
+        )
+        .join("");
+
+      const area = document.getElementById("lesson-content-area");
+      area.innerHTML = `
+        <!-- Learning Objectives -->
+        <div class="border border-ink-950 bg-ink-50 p-4 sm:p-5 space-y-2">
+          <div class="text-xs font-mono uppercase text-ink-500">[วัตถุประสงค์การเรียนรู้]</div>
+          <h3 class="text-base font-bold text-ink-950">สิ่งที่ผู้เรียนต้องปฏิบัติได้เมื่อจบ${stage.badge}</h3>
+          <ul class="space-y-1 pt-1">${goalsHtml}</ul>
+        </div>
+
+        <!-- Core Theory & Syntax -->
+        <div class="border border-ink-950 bg-white p-4 sm:p-6 space-y-3">
+          <div class="text-xs font-mono uppercase text-ink-500">[ส่วนที่ 1: เนื้อหาหลักและไวยากรณ์]</div>
+          <h3 class="text-base sm:text-lg font-bold text-ink-950 border-b border-ink-300 pb-2">หลักการทำงานและโครงสร้างคำสั่ง</h3>
+          <div class="text-xs sm:text-sm text-ink-900 leading-relaxed">
+            ${stage.conceptHtml}
+          </div>
+        </div>
+
+        <!-- Wrong vs Right Comparison -->
+        <div class="border border-ink-950 bg-ink-50 p-4 sm:p-6 space-y-3">
+          <div class="text-xs font-mono uppercase text-ink-500">[ส่วนที่ 2: ข้อควรระวังในการเขียนโปรแกรม]</div>
+          <h3 class="text-base sm:text-lg font-bold text-ink-950">เปรียบเทียบข้อผิดพลาดที่พบบ่อยกับวิธีแก้ไขที่ถูกต้อง</h3>
+          <div class="space-y-3 pt-1">
+            ${wrongRightHtml}
+          </div>
+        </div>
+
+        <!-- Guess First Interactive Trace -->
+        <div class="border-2 border-ink-950 bg-white p-4 sm:p-6 space-y-3">
+          <div class="text-xs font-mono uppercase text-ink-500">[ส่วนที่ 3: แบบฝึกหัดวิเคราะห์โค้ดก่อนดูเฉลย]</div>
+          <h3 class="text-base font-bold text-ink-950">${escapeHtml(stage.guessFirst.prompt)}</h3>
+          <pre class="bg-ink-50 border border-ink-950 p-4 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed">${formatCodeWithLineNumbers(stage.guessFirst.code)}</pre>
+          <div>
+            <button type="button" onclick="toggleGuessAnswer()" class="px-4 py-2 bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold">
+              แสดง / ซ่อน คำตอบและคำอธิบาย
+            </button>
+          </div>
+          <div id="guess-first-answer" class="hidden p-4 bg-ink-50 border-l-4 border-ink-950 text-xs sm:text-sm text-ink-900 leading-relaxed">
+            <strong>เฉลย:</strong> ${escapeHtml(stage.guessFirst.answer)}
+          </div>
+        </div>
+      `;
+    }
+
+    function toggleGuessAnswer() {
+      const box = document.getElementById("guess-first-answer");
+      if (box) box.classList.toggle("hidden");
+    }
+
+    // =========================================================================
+    // 6. AI TUTOR BOT WORKSPACE (GEMINI AI + MULTI-TURN CONTEXT)
+    // =========================================================================
+    function initBotForStage(stage) {
+      if (!botHistories[stage.id]) {
+        botHistories[stage.id] = [
+          {
+            sender: "bot",
+            text: `สวัสดีครับ ยินดีต้อนรับสู่ห้องซักถามประจำ **${stage.badge}: ${stage.title}**\n\nท่านสามารถพิมพ์คำถามเกี่ยวกับไวยากรณ์ การไล่ลำดับการทำงานของโค้ด หรือข้อผิดพลาดที่พบบ่อยในบทเรียนนี้ได้จนกว่าจะเข้าใจอย่างถ่องแท้ ก่อนกดปุ่มเข้าสู่แบบทดสอบครับ`
+          }
+        ];
+      }
+
+      const promptsEl = document.getElementById("bot-quick-prompts");
+      promptsEl.innerHTML = stage.quickPrompts
+        .map(
+          (p, idx) => `
+          <button
+            type="button"
+            onclick="askQuickPrompt(${idx})"
+            class="w-full text-left p-3 bg-white hover:bg-ink-950 hover:text-white text-ink-950 border border-ink-400 text-xs leading-relaxed transition-colors"
+          >
+            ${idx + 1}. ${escapeHtml(p)}
+          </button>
+        `
+        )
+        .join("");
+
+      renderBotMessages();
+    }
+
+    function renderBotMessages() {
+      const history = botHistories[currentStageId] || [];
+      const box = document.getElementById("bot-messages");
+      box.innerHTML = history
+        .map((m) => {
+          if (m.sender === "user") {
+            return `
+              <div class="flex justify-end">
+                <div class="max-w-[85%] bg-ink-950 text-white p-3.5 text-xs sm:text-sm leading-relaxed">
+                  <div class="text-[10px] font-mono text-ink-300 mb-1">[ผู้เรียน]</div>
+                  <div>${escapeHtml(m.text)}</div>
+                </div>
+              </div>
+            `;
+          }
+          if (m.sender === "loading") {
+            return `
+              <div class="flex justify-start">
+                <div class="max-w-[90%] bg-ink-50 border border-ink-950 text-ink-700 p-3.5 text-xs sm:text-sm leading-relaxed">
+                  <div class="text-[10px] font-mono font-bold text-ink-600 mb-1">[ผู้ช่วยสอน AI กำลังวิเคราะห์คำถาม...]</div>
+                  <div class="font-mono">กำลังประมวลผลและเรียบเรียงคำตอบตามคำถามของท่าน กรุณารอสักครู่...</div>
+                </div>
+              </div>
+            `;
+          }
+          return `
+            <div class="flex justify-start">
+              <div class="max-w-[90%] bg-ink-50 border border-ink-950 text-ink-950 p-3.5 text-xs sm:text-sm leading-relaxed">
+                <div class="text-[10px] font-mono font-bold text-ink-600 mb-1">[ผู้ช่วยสอนรายวิชา 308-131]</div>
+                <div>${formatBotMarkdown(m.text)}</div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+      box.scrollTop = box.scrollHeight;
+    }
+
+    function askQuickPrompt(promptIdx) {
+      const stage = STAGES.find((s) => s.id === currentStageId);
+      const qText = stage.quickPrompts[promptIdx];
+      if (!qText) return;
+      document.getElementById("bot-input").value = qText;
+      handleBotSubmit(new Event("submit"));
+    }
+
+    let isBotGenerating = false;
+
+    async function handleBotSubmit(e) {
+      e.preventDefault();
+      if (isBotGenerating) return;
+
+      const input = document.getElementById("bot-input");
+      const sendBtn = document.getElementById("bot-send-btn");
+      const text = input.value.trim();
+      if (!text) return;
+
+      input.value = "";
+      isBotGenerating = true;
+      sendBtn.disabled = true;
+      sendBtn.textContent = "กำลังตอบ...";
+
+      if (!botHistories[currentStageId]) botHistories[currentStageId] = [];
+      botHistories[currentStageId].push({ sender: "user", text });
+      botHistories[currentStageId].push({ sender: "loading", text: "" });
+      renderBotMessages();
+
+      const stage = STAGES.find((s) => s.id === currentStageId);
+      const reply = await fetchGeminiTutorReply(stage, botHistories[currentStageId]);
+
+      botHistories[currentStageId] = botHistories[currentStageId].filter((m) => m.sender !== "loading");
+      botHistories[currentStageId].push({ sender: "bot", text: reply });
+
+      isBotGenerating = false;
+      sendBtn.disabled = false;
+      sendBtn.textContent = "ส่งคำถาม";
+      renderBotMessages();
+    }
+
+    function clearBotChat() {
+      const stage = STAGES.find((s) => s.id === currentStageId);
+      delete botHistories[currentStageId];
+      initBotForStage(stage);
+      showToast("ล้างประวัติการสนทนาในบทเรียนนี้เรียบร้อยแล้ว");
+    }
+
+    async function fetchGeminiTutorReply(stage, historyList) {
+      const apiKey = "AIzaSyDtppvKZTx_vchCSGdX4AfI5vE5FE3N84Y";
+      const modelsToTry = ["gemini-2.5-flash", "gemini-2.0-flash", "gemini-3-flash-preview"];
+
+      const rulesContext = stage.wrongRight
+        .map((r) => `- ${r.rule}: ผิดคือ \`${r.wrong.replace(/\n/g, " ")}\` -> ถูกคือ \`${r.right.replace(/\n/g, " ")}\` (${r.note})`)
+        .join("\n");
+
+      const systemPrompt = `คุณคือผู้ช่วยสอนวิชาการ (Teaching Assistant) ประจำรายวิชา 308-131 Basic Programming (ภาษา C) หลักสูตรเทคโนโลยีสารสนเทศและการสื่อสาร (ICT)
+บทเรียนปัจจุบันคือ: ${stage.badge}: ${stage.title} (${stage.subtitle})
+วัตถุประสงค์การเรียนรู้: ${stage.goals.join(" | ")}
+ข้อควรระวังสำคัญในบทนี้:
+${rulesContext}
+
+กติกาการตอบคำถามอย่างเคร่งครัด:
+1. ตอบตรงประเด็นตามคำถามล่าสุดของผู้เรียนโดยอ้างอิงบริบทจากการสนทนาก่อนหน้า
+2. ใช้ภาษาไทยระดับวิชาการ สุภาพ กระชับ ชัดเจน เข้าใจง่าย
+3. ห้ามใช้อีโมจิ (Emoji) หรือสัญลักษณ์ตกแต่งที่ไม่เป็นทางการโดยเด็ดขาด
+4. หากมีการยกตัวอย่างโค้ดภาษา C ให้ใช้ Markdown code block (\`\`\`c ... \`\`\`) หรือ inline code (\`...\`) และอธิบายผลลัพธ์อย่างชัดเจน`;
+
+      const validTurns = historyList.filter((m) => m.sender === "user" || m.sender === "bot");
+      const contents = validTurns.map((m) => ({
+        role: m.sender === "user" ? "user" : "model",
+        parts: [{ text: m.text }]
+      }));
+
+      const payload = {
+        contents,
+        systemInstruction: {
+          parts: [{ text: systemPrompt }]
+        }
+      };
+
+      for (const modelName of modelsToTry) {
+        const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${modelName}:generateContent?key=${apiKey}`;
+        try {
+          const response = await fetch(apiUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+
+          if (!response.ok) {
+            continue;
+          }
+
+          const result = await response.json();
+          const aiText = result?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (aiText && aiText.trim()) {
+            return aiText.replace(/[\p{Extended_Pictographic}]/gu, "").trim();
+          }
+        } catch (err) {
+          // Try next model endpoint
+        }
+      }
+
+      const lastUserMsg = validTurns[validTurns.length - 1]?.text || "";
+      return generateContextAwareFallbackReply(stage, validTurns, lastUserMsg);
+    }
+
+    function generateContextAwareFallbackReply(stage, validTurns, query) {
+      const q = query.toLowerCase();
+      const prevContext = validTurns
+        .slice(-4, -1)
+        .map((m) => m.text.toLowerCase())
+        .join(" ");
+
+      if (q.includes("พิมพ์ใหญ่") || q.includes("พิมใหญ่") || q.includes("ตัวใหญ่") || q.includes("ตัวเล็ก") || q.includes("case")) {
+        return `**ผลของการใช้ตัวอักษรพิมพ์ใหญ่ในภาษา C (Case-Sensitivity):**\n\nภาษา C แยกแยะความแตกต่างระหว่างตัวพิมพ์เล็กและตัวพิมพ์ใหญ่อย่างเคร่งครัด (Case-Sensitive) ดังนี้ครับ:\n\n1. **คำสั่งมาตรฐานและคำสงวน:** ต้องเขียนด้วย **ตัวพิมพ์เล็กทั้งหมด** เช่น \`printf\`, \`scanf\`, \`int\`, \`float\`, \`if\`, \`else\`, \`switch\`, \`return\` หากพิมพ์ตัวใหญ่ เช่น \`Printf("Hi");\` จะเกิด **Compile Error** ทันที\n2. **ชื่อตัวแปร:** ตัวแปร \`score\` และ \`Score\` นับเป็นคนละตัวแปรกัน\n3. **ข้อความในเครื่องหมายคำพูด \`"..."\`:** สามารถพิมพ์ตัวใหญ่หรือเล็กได้ตามต้องการครับ`;
+      }
+
+      if (q.includes(";") || q.includes("เซมิโคลอน") || q.includes("ปิดท้าย")) {
+        if (prevContext.includes("if") || q.includes("if")) {
+          return `**ผลของการใส่เครื่องหมาย \`;\` หลังคำสั่ง \`if (...)\`:**\n\nหากเขียน \`if (x > 5); { printf("OK"); }\` เครื่องหมาย \`;\` จะถูกตีความว่าเป็นคำสั่งว่าง ทำให้คำสั่ง \`if\` สิ้นสุดลงทันที ส่งผลให้บล็อกด้านล่างทำงานเสมอไม่ว่าเงื่อนไขจะเป็นจริงหรือเท็จ (Logic Error) ครับ`;
+        }
+        return `**ผลของการละเว้นเครื่องหมายเซมิโคลอน (\`;\`) ท้ายคำสั่ง:**\n\nในภาษา C เครื่องหมาย \`;\` ทำหน้าที่บอกจุดสิ้นสุดของคำสั่ง หากลืมใส่ท้ายคำสั่ง ตัวแปลภาษาจะแจ้ง **Compile Error** ทันทีครับ`;
+      }
+
+      if (q.includes("compile") || q.includes("logic") || q.includes("error")) {
+        return `**ความแตกต่างระหว่าง Compile Error และ Logic Error:**\n\n1. **Compile Error:** เกิดขึ้นในขั้นตอน **Compile** เมื่อเขียนผิดกฎของภาษา C เช่น ลืมเครื่องหมาย \`;\`, พิมพ์ \`Printf\` ตัวใหญ่, หรือลืมปีกกา \`}\`\n2. **Logic Error:** โปรแกรมคอมไพล์ผ่านและทำงานในขั้นตอน **Run** จนจบโดยไม่มีข้อความเตือน แต่ได้ผลลัพธ์ผิดจากความต้องการ เช่น ตั้งใจบวก \`2 + 3\` แต่พิมพ์เป็น \`2 - 3\``;
+      }
+
+      if (q.includes("scanf") || q.includes("&") || q.includes("printf")) {
+        return `**หลักการใช้ printf และ scanf:**\n\n- ใน \`printf("%d", age);\`: ต้องการอ่าน **ค่า** ในตัวแปร จึงไม่ต้องใส่ \`&\`\n- ใน \`scanf("%d", &age);\`: ต้องการระบุ **ตำแหน่งที่อยู่ (Address)** ของตัวแปรในหน่วยความจำเพื่อนำค่าที่รับมาไปบันทึก จึงต้องใส่ \`&\` หน้าชื่อตัวแปรเสมอครับ`;
+      }
+
+      return `จากคำถามของท่านเรื่อง **"${query}"** ในบริบทของ **${stage.badge}: ${stage.title}**:\n\nในภาษา C ทุกคำสั่งจะยึดตามกฎไวยากรณ์อย่างเคร่งครัด หากท่านต้องการคำอธิบายเฉพาะจุด กรุณาระบุชื่อคำสั่ง (เช่น \`printf\`, \`scanf\`, \`int\`, \`if\`, \`switch\`) หรือวางโค้ดบรรทัดที่สงสัยได้เลยครับ ผมจะวิเคราะห์ผลการทำงานทีละบรรทัดให้ทันที`;
+    }
+
+    // =========================================================================
+    // 7. PARAMETRIC QUIZ ENGINE (MCQ + SPEC-BASED LINE-BY-LINE CODE BUILDER)
+    // =========================================================================
+    function getSelectedQuizCounts(stage) {
+      const totalEl = document.getElementById("custom-quiz-count");
+      const codeEl = document.getElementById("custom-code-count");
+      let total = totalEl ? parseInt(totalEl.value, 10) : stage.quizCount;
+      if (isNaN(total) || total < 1) total = stage.quizCount;
+      total = Math.min(100, total);
+
+      let codeCount = codeEl ? parseInt(codeEl.value, 10) : getDefaultCodeCountForTotal(total);
+      if (isNaN(codeCount) || codeCount < 0) codeCount = 0;
+      if (codeCount > total) codeCount = total;
+
+      const mcqCount = total - codeCount;
+      return { total, mcqCount, codeCount };
+    }
+
+    function updateQuizBreakdownDisplay() {
+      const stage = STAGES.find((s) => s.id === currentStageId) || STAGES[0];
+      const { total, mcqCount, codeCount } = getSelectedQuizCounts(stage);
+      document.getElementById("quiz-count-label").textContent = total;
+      const descEl = document.getElementById("quiz-breakdown-desc");
+      if (descEl) {
+        descEl.innerHTML = `จำนวนที่กำหนดคือ <strong>รวม ${total} ข้อ</strong> (ประกอบด้วย <strong>ข้อสอบปรนัย ${mcqCount} ข้อ + เขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรกพร้อมระบุ Input/Output ${codeCount} ข้อ</strong>) สามารถปรับตัวเลขทั้งสองช่องได้ตามต้องการ`;
+      }
+    }
+
+    function handleTotalCountChange() {
+      const totalEl = document.getElementById("custom-quiz-count");
+      const codeEl = document.getElementById("custom-code-count");
+      const presetEl = document.getElementById("custom-quiz-count-preset");
+      if (!totalEl || !codeEl) return;
+
+      let total = parseInt(totalEl.value, 10);
+      if (!isNaN(total) && total >= 1) {
+        total = Math.min(100, total);
+        codeEl.max = total;
+        const suggestedCode = getDefaultCodeCountForTotal(total);
+        codeEl.value = Math.min(total, suggestedCode);
+      }
+      if (presetEl) presetEl.value = "custom";
+      updateQuizBreakdownDisplay();
+    }
+
+    function handleCodeCountChange() {
+      const totalEl = document.getElementById("custom-quiz-count");
+      const codeEl = document.getElementById("custom-code-count");
+      const presetEl = document.getElementById("custom-quiz-count-preset");
+      if (!totalEl || !codeEl) return;
+
+      const total = Math.max(1, Math.min(100, parseInt(totalEl.value, 10) || 10));
+      let codeVal = parseInt(codeEl.value, 10);
+      if (!isNaN(codeVal)) {
+        if (codeVal < 0) codeEl.value = 0;
+        if (codeVal > total) codeEl.value = total;
+      }
+      if (presetEl) presetEl.value = "custom";
+      updateQuizBreakdownDisplay();
+    }
+
+    function syncQuizCountInput(presetVal) {
+      const inputEl = document.getElementById("custom-quiz-count");
+      const codeEl = document.getElementById("custom-code-count");
+      if (!inputEl || !codeEl) return;
+      if (presetVal !== "custom") {
+        const total = parseInt(presetVal, 10);
+        inputEl.value = total;
+        codeEl.max = total;
+        codeEl.value = getDefaultCodeCountForTotal(total);
+      } else {
+        inputEl.focus();
+        inputEl.select();
+      }
+      updateQuizBreakdownDisplay();
+    }
+
+    function buildMixedQuestionSet(stageId, totalCount, codeCount, seenSet) {
+      const roundSet = new Set();
+      const generated = [];
+      const safeCodeCount = Math.max(0, Math.min(totalCount, codeCount));
+      const mcqCount = totalCount - safeCodeCount;
+
+      for (let i = 0; i < mcqCount; i++) {
+        const q = generateUniqueMCQQuestionForStage(stageId, seenSet, roundSet);
+        roundSet.add(q.id);
+        seenSet.add(q.id);
+        appState.seenHashes.push(q.id);
+        generated.push(q);
+      }
+
+      for (let i = 0; i < safeCodeCount; i++) {
+        const q = generateUniqueCodeQuestionForStage(stageId, seenSet, roundSet);
+        roundSet.add(q.id);
+        seenSet.add(q.id);
+        appState.seenHashes.push(q.id);
+        generated.push(q);
+      }
+
+      return generated;
+    }
+
+    function startStageQuiz(overrideTotalCount = null, overrideCodeCount = null) {
+      const stage = STAGES.find((s) => s.id === currentStageId);
+      const selected = getSelectedQuizCounts(stage);
+      const targetTotal =
+        overrideTotalCount !== null
+          ? Math.max(1, Math.min(100, parseInt(overrideTotalCount, 10) || selected.total))
+          : selected.total;
+      const targetCode =
+        overrideCodeCount !== null
+          ? Math.max(0, Math.min(targetTotal, parseInt(overrideCodeCount, 10) || 0))
+          : overrideTotalCount !== null
+            ? getDefaultCodeCountForTotal(targetTotal)
+            : selected.codeCount;
+
+      const seenSet = new Set(appState.seenHashes);
+      const generated = buildMixedQuestionSet(currentStageId, targetTotal, targetCode, seenSet);
+      saveState();
+
+      quizSession = {
+        stageId: currentStageId,
+        targetCount: targetTotal,
+        roundNumber: 1,
+        questions: generated,
+        currentIndex: 0,
+        selectedOption: null,
+        codeLines: generated[0].type === "code" ? [...generated[0].initialLines] : [],
+        codeEvalReport: null,
+        isAnswered: false,
+        roundResults: [],
+        passedInCurrentRun: 0
+      };
+      window._activeCodeLine = 0;
+
+      document.getElementById("quiz-summary-card").classList.add("hidden");
+      document.getElementById("quiz-question-card").classList.remove("hidden");
+      switchStageStep("quiz");
+      renderQuizQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function startCustomExtraPractice() {
+      const extraTotalEl = document.getElementById("extra-practice-count");
+      const extraCodeEl = document.getElementById("extra-practice-code-count");
+      const totalVal = Math.max(1, Math.min(100, parseInt(extraTotalEl?.value, 10) || 10));
+      const codeVal = Math.max(0, Math.min(totalVal, parseInt(extraCodeEl?.value, 10) || 0));
+      startStageQuiz(totalVal, codeVal);
+    }
+
+    function fillSampleCustomTaskPrompt() {
+      document.getElementById("custom-task-prompt-input").value =
+        "ประกาศตัวแปร int a = 4; int b = a; จากนั้นเปลี่ยนค่า a = 9; แล้วแสดงค่า a และ b คั่นด้วยช่องว่าง";
+      document.getElementById("custom-task-input-sample").value = "ไม่มี";
+      document.getElementById("custom-task-output-sample").value = "9    4";
+    }
+
+    function startCustomDefinedCodingTask(e) {
+      e.preventDefault();
+      const promptText = document.getElementById("custom-task-prompt-input").value.trim();
+      const sampleIn = document.getElementById("custom-task-input-sample").value.trim() || "ไม่มี";
+      const expectedOut = document.getElementById("custom-task-output-sample").value.trim();
+      const lineCount = Math.max(3, Math.min(30, parseInt(document.getElementById("custom-task-lines-count").value, 10) || 8));
+      if (!promptText || !expectedOut) return;
+
+      const customQuestion = {
+        id: `CUSTOM-CODE-${Date.now().toString(36).toUpperCase()}`,
+        type: "code",
+        question: `[โจทย์กำหนดเอง] ${promptText}`,
+        specItems: [
+          "เขียนโครงสร้างโปรแกรมภาษา C ฉบับสมบูรณ์ (#include <stdio.h>, int main(), return 0;)",
+          `เขียนคำสั่งตามข้อกำหนดเพื่อให้แสดงผลลัพธ์ Output ตรงตามตัวอย่าง "${expectedOut}"`
+        ],
+        sampleInput: sampleIn,
+        expectedOutput: expectedOut,
+        initialLines: Array(lineCount).fill(""),
+        sampleSolution: [
+          "#include <stdio.h>",
+          "int main() {",
+          `    // เขียนโค้ดให้แสดงผลลัพธ์: ${expectedOut}`,
+          "    return 0;",
+          "}"
+        ],
+        explanation: `ระบบตรวจสอบโครงสร้างหลักของภาษา C (#include <stdio.h>, int main(), return 0;), ไวยากรณ์รายบรรทัด (;, { }, &, ==) และคำสั่งแสดงผลให้สอดคล้องกับ Output "${expectedOut}"`,
+        evaluate: (lines) =>
+          evaluateLineByLineCCode(lines, {
+            requiredChecks: [
+              { regex: /#include\s*<stdio\.h>/, failMsg: "ขาดส่วนหัวโปรแกรม #include <stdio.h>" },
+              { regex: /int\s+main\s*\(/, failMsg: "ขาดฟังก์ชันหลัก int main()" },
+              { regex: /printf\s*\(/, failMsg: "ต้องมีคำสั่ง printf เพื่อแสดงผลลัพธ์ Output" },
+              { regex: /return\s+0\s*;/, failMsg: "ขาดคำสั่ง return 0; ก่อนจบโปรแกรม" }
+            ]
+          })
+      };
+
+      closeModal("custom-code-task-modal");
+
+      quizSession = {
+        stageId: currentStageId,
+        targetCount: 1,
+        roundNumber: 1,
+        questions: [customQuestion],
+        currentIndex: 0,
+        selectedOption: null,
+        codeLines: [...customQuestion.initialLines],
+        codeEvalReport: null,
+        isAnswered: false,
+        roundResults: [],
+        passedInCurrentRun: 0
+      };
+      window._activeCodeLine = 0;
+
+      document.getElementById("quiz-summary-card").classList.add("hidden");
+      document.getElementById("quiz-question-card").classList.remove("hidden");
+      switchStageStep("quiz");
+      renderQuizQuestion();
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function retryWrongWithNewNonRepeatingQuestions() {
+      const wrongItems = quizSession.roundResults.filter((r) => !r.isCorrect);
+      const seenSet = new Set(appState.seenHashes);
+      const roundSet = new Set();
+      const freshQuestions = [];
+
+      for (const w of wrongItems) {
+        const q =
+          w.question.type === "code"
+            ? generateUniqueCodeQuestionForStage(currentStageId, seenSet, roundSet)
+            : generateUniqueMCQQuestionForStage(currentStageId, seenSet, roundSet);
+        roundSet.add(q.id);
+        seenSet.add(q.id);
+        appState.seenHashes.push(q.id);
+        freshQuestions.push(q);
+      }
+      saveState();
+
+      quizSession.roundNumber += 1;
+      quizSession.questions = freshQuestions;
+      quizSession.currentIndex = 0;
+      quizSession.selectedOption = null;
+      quizSession.codeLines = freshQuestions[0].type === "code" ? [...freshQuestions[0].initialLines] : [];
+      quizSession.codeEvalReport = null;
+      quizSession.isAnswered = false;
+      quizSession.roundResults = [];
+
+      document.getElementById("quiz-summary-card").classList.add("hidden");
+      document.getElementById("quiz-question-card").classList.remove("hidden");
+      renderQuizQuestion();
+    }
+
+    function renderQuizQuestion() {
+      const totalInRound = quizSession.questions.length;
+      const idx = quizSession.currentIndex;
+      const q = quizSession.questions[idx];
+
+      document.getElementById("quiz-round-badge").textContent =
+        quizSession.roundNumber === 1
+          ? "รอบการทดสอบหลัก"
+          : `รอบแก้ตัวครั้งที่ ${quizSession.roundNumber - 1} (สุ่มโจทย์ใหม่ไม่ซ้ำข้อเดิม)`;
+
+      const modeTag =
+        q.type === "code"
+          ? "[ส่วนที่ 2: เขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรก]"
+          : "[ส่วนที่ 1: ข้อสอบปรนัยวิเคราะห์โค้ด]";
+      document.getElementById("quiz-progress-label").textContent = `ข้อที่ ${idx + 1} จาก ${totalInRound} ${modeTag}`;
+
+      const dotsEl = document.getElementById("quiz-dots");
+      dotsEl.style.gridTemplateColumns = `repeat(${totalInRound}, minmax(0, 1fr))`;
+      dotsEl.innerHTML = quizSession.questions
+        .map((_, i) => {
+          const res = quizSession.roundResults[i];
+          let cls = "h-2.5 border border-ink-950 bg-white";
+          if (res) {
+            cls = res.isCorrect ? "h-2.5 border border-ink-950 bg-ink-950" : "h-2.5 border border-ink-950 bg-ink-300";
+          } else if (i === idx) {
+            cls = "h-2.5 border-2 border-ink-950 bg-ink-500";
+          }
+          return `<div class="${cls}"></div>`;
+        })
+        .join("");
+
+      const card = document.getElementById("quiz-question-card");
+
+      // BRANCH A: PARAMETRIC MULTIPLE-CHOICE QUESTION
+      if (q.type === "mcq") {
+        const optionLetters = ["ก", "ข", "ค", "ง"];
+        const optionsHtml = q.options
+          .map((optText, optIdx) => {
+            let btnClass = "w-full text-left p-4 border border-ink-950 bg-white hover:bg-ink-100 transition-colors flex items-start gap-3";
+            let marker = `<span class="font-mono font-bold text-ink-950 shrink-0">[${optionLetters[optIdx]}]</span>`;
+
+            if (quizSession.isAnswered) {
+              if (optIdx === q.answer) {
+                btnClass = "w-full text-left p-4 border-2 border-ink-950 bg-ink-950 text-white flex items-start gap-3";
+                marker = `<span class="font-mono font-bold text-white shrink-0">[${optionLetters[optIdx]} - ถูกต้อง]</span>`;
+              } else if (optIdx === quizSession.selectedOption) {
+                btnClass = "w-full text-left p-4 border-2 border-ink-950 bg-ink-200 text-ink-950 flex items-start gap-3";
+                marker = `<span class="font-mono font-bold text-ink-950 shrink-0">[${optionLetters[optIdx]} - ที่ท่านเลือก (ผิด)]</span>`;
+              } else {
+                btnClass = "w-full text-left p-4 border border-ink-300 bg-ink-50 text-ink-500 flex items-start gap-3";
+                marker = `<span class="font-mono text-ink-500 shrink-0">[${optionLetters[optIdx]}]</span>`;
+              }
+            }
+
+            return `
+              <button
+                type="button"
+                ${quizSession.isAnswered ? "disabled" : ""}
+                onclick="selectQuizOption(${optIdx})"
+                class="${btnClass}"
+              >
+                ${marker}
+                <span class="text-xs sm:text-sm leading-relaxed">${escapeHtml(optText)}</span>
+              </button>
+            `;
+          })
+          .join("");
+
+        let feedbackHtml = "";
+        if (quizSession.isAnswered) {
+          const isCorrect = quizSession.selectedOption === q.answer;
+          feedbackHtml = `
+            <div class="p-4 sm:p-5 bg-ink-50 border-2 border-ink-950 space-y-2.5">
+              <div class="font-mono font-bold text-sm text-ink-950">
+                ${isCorrect
+                  ? "[ผลการตรวจ: ถูกต้อง] ท่านวิเคราะห์การทำงานของคำสั่งได้อย่างแม่นยำ"
+                  : "[ผลการตรวจ: ไม่ถูกต้อง] ข้อนี้จะถูกแทนที่ด้วยโจทย์พารามิเตอร์ข้อใหม่ที่ไม่ซ้ำเดิมเมื่อจบชุดคำถาม"}
+              </div>
+              <p class="text-xs sm:text-sm text-ink-800 leading-relaxed">
+                <strong>คำอธิบายทางวิชาการ:</strong> ${q.explanation}
+              </p>
+              <div class="pt-2 flex justify-end">
+                <button onclick="nextQuizQuestion()" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white font-bold text-sm border border-ink-950">
+                  ${idx + 1 < totalInRound ? "ไปยังข้อถัดไป ->" : "ดูสรุปผลการประเมินรอบนี้ ->"}
+                </button>
+              </div>
+            </div>
+          `;
+        }
+
+        card.innerHTML = `
+          <div class="space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-500 border-b border-ink-200 pb-2">
+              <span>รหัสโครงสร้างโจทย์ (Signature): ${q.id}</span>
+              <span>รูปแบบ: ข้อสอบปรนัยวิเคราะห์โค้ด</span>
+            </div>
+            <h3 class="text-base sm:text-lg font-bold text-ink-950 leading-snug">
+              ${escapeHtml(q.question)}
+            </h3>
+            ${
+              q.code
+                ? `<pre class="bg-ink-50 border border-ink-950 p-4 font-mono text-xs sm:text-sm overflow-x-auto leading-relaxed">${formatCodeWithLineNumbers(q.code)}</pre>`
+                : ""
+            }
+          </div>
+
+          <div class="space-y-2.5">
+            ${optionsHtml}
+          </div>
+
+          ${feedbackHtml}
+        `;
+        return;
+      }
+
+      // BRANCH B: 100% SELF-WRITTEN LINE-BY-LINE CODE WORKSPACE WITH SPECIFICATION & INPUT/OUTPUT TABLE
+      const specItemsHtml = (q.specItems || [])
+        .map((s, i) => `<li class="text-xs sm:text-sm text-ink-900">${i + 1}. ${escapeHtml(s)}</li>`)
+        .join("");
+
+      const tokens = [";", "{", "}", "==", "!=", ">=", "<=", "&&", "||", "%d", "%.1f", "%.2f", "&", "\\n", "break;"];
+      const quickTokensHtml = tokens
+        .map(
+          (tok) => `
+          <button
+            type="button"
+            ${quizSession.isAnswered ? "disabled" : ""}
+            onclick="insertCodeToken('${escapeAttr(tok)}')"
+            class="px-2.5 py-1 bg-white hover:bg-ink-950 hover:text-white text-ink-950 border border-ink-400 font-mono text-xs font-bold disabled:opacity-50"
+          >
+            ${escapeHtml(tok)}
+          </button>
+        `
+        )
+        .join("");
+
+      const lineRowsHtml = quizSession.codeLines
+        .map((lineVal, lineIdx) => {
+          const lineEval = quizSession.codeEvalReport?.lineResults?.[lineIdx];
+          let statusBadge = "";
+          let inputBorder = "border-ink-400 focus:border-ink-950";
+          if (quizSession.isAnswered && lineEval) {
+            if (lineEval.ok) {
+              statusBadge = `<span class="text-[11px] font-mono font-bold text-ink-950">[บรรทัดที่ ${lineIdx + 1}: ผ่าน]</span>`;
+              inputBorder = "border-ink-950 bg-ink-50";
+            } else {
+              statusBadge = `<span class="text-[11px] font-mono font-bold text-ink-950 underline">[บรรทัดที่ ${lineIdx + 1}: ${escapeHtml(lineEval.msg)}]</span>`;
+              inputBorder = "border-2 border-ink-950 bg-white";
+            }
+          }
+
+          return `
+            <div class="space-y-1">
+              <div class="flex items-center gap-2">
+                <span class="w-16 shrink-0 font-mono text-xs font-bold text-ink-600 select-none">
+                  บรรทัด ${String(lineIdx + 1).padStart(2, "0")} |
+                </span>
+                <input
+                  id="code-line-input-${lineIdx}"
+                  type="text"
+                  value="${escapeAttr(lineVal)}"
+                  onfocus="window._activeCodeLine = ${lineIdx}"
+                  oninput="updateCodeLine(${lineIdx}, this.value)"
+                  onkeydown="handleCodeLineKeydown(event, ${lineIdx})"
+                  ${quizSession.isAnswered ? "disabled" : ""}
+                  placeholder="พิมพ์คำสั่งภาษา C บรรทัดที่ ${lineIdx + 1}..."
+                  class="flex-1 px-3 py-2 font-mono text-xs sm:text-sm bg-white border ${inputBorder} text-ink-950 focus:outline-none"
+                  autocomplete="off"
+                  spellcheck="false"
+                />
+                ${
+                  !quizSession.isAnswered && quizSession.codeLines.length > 1
+                    ? `<button type="button" onclick="removeCodeLine(${lineIdx})" class="px-2.5 py-2 bg-white hover:bg-ink-100 border border-ink-400 text-xs font-mono text-ink-700" title="ลบบรรทัดนี้">ลบ</button>`
+                    : ""
+                }
+              </div>
+              ${statusBadge ? `<div class="ml-16">${statusBadge}</div>` : ""}
+            </div>
+          `;
+        })
+        .join("");
+
+      let codeFeedbackHtml = "";
+      if (quizSession.isAnswered && quizSession.codeEvalReport) {
+        const rep = quizSession.codeEvalReport;
+        const issuesHtml =
+          rep.summaryIssues.length > 0
+            ? `<ul class="list-disc pl-5 space-y-1 text-xs sm:text-sm text-ink-900">
+                ${rep.summaryIssues.map((iss) => `<li>${escapeHtml(iss)}</li>`).join("")}
+              </ul>`
+            : "";
+
+        codeFeedbackHtml = `
+          <div class="p-4 sm:p-5 bg-ink-50 border-2 border-ink-950 space-y-3">
+            <div class="font-mono font-bold text-sm text-ink-950">
+              ${rep.passed
+                ? "[ผลการตรวจโค้ดรายบรรทัด: ผ่านสมบูรณ์] ไวยากรณ์และตรรกะตรงตามข้อกำหนดและ Output"
+                : "[ผลการตรวจโค้ดรายบรรทัด: พบข้อผิดพลาด] ข้อนี้จะถูกแทนที่ด้วยโจทย์เขียนโค้ดข้อใหม่ที่ไม่ซ้ำเดิมเมื่อจบชุดคำถาม"}
+            </div>
+            ${issuesHtml}
+            <div class="p-3 bg-white border border-ink-950 space-y-1.5">
+              <div class="text-xs font-mono font-bold text-ink-950">[แนวทางเฉลยโค้ดทีละบรรทัดที่ถูกต้อง]</div>
+              <pre class="font-mono text-xs sm:text-sm text-ink-950 overflow-x-auto leading-relaxed">${formatCodeWithLineNumbers(q.sampleSolution.join("\n"))}</pre>
+            </div>
+            <p class="text-xs sm:text-sm text-ink-800 leading-relaxed">
+              <strong>คำอธิบายทางวิชาการ:</strong> ${q.explanation}
+            </p>
+            <div class="pt-2 flex justify-end">
+              <button onclick="nextQuizQuestion()" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white font-bold text-sm border border-ink-950">
+                ${idx + 1 < totalInRound ? "ไปยังข้อถัดไป ->" : "ดูสรุปผลการประเมินรอบนี้ ->"}
+              </button>
+            </div>
+          </div>
+        `;
+      }
+
+      card.innerHTML = `
+        <div class="space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs font-mono text-ink-500 border-b border-ink-200 pb-2">
+            <span>รหัสโครงสร้างโจทย์ (Signature): ${q.id}</span>
+            <span>รูปแบบ: เขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรก (หน้ากระดาษเปล่า)</span>
+          </div>
+
+          <h3 class="text-base sm:text-lg font-bold text-ink-950 leading-snug">
+            ${escapeHtml(q.question)}
+          </h3>
+
+          <!-- Clear Specification & Sample Input / Expected Output Box -->
+          <div class="border-2 border-ink-950 bg-white">
+            <div class="p-3.5 bg-ink-50 border-b border-ink-950 space-y-1.5">
+              <div class="text-xs font-mono font-bold uppercase text-ink-950">[ข้อกำหนดของโปรแกรมที่ต้องเขียน]</div>
+              <ul class="space-y-1">${specItemsHtml}</ul>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 divide-y sm:divide-y-0 sm:divide-x divide-ink-950">
+              <div class="p-3.5 bg-white">
+                <div class="text-[11px] font-mono font-bold uppercase text-ink-600 mb-1">ตัวอย่างข้อมูลนำเข้า (Sample Input)</div>
+                <pre class="font-mono text-xs sm:text-sm font-bold text-ink-950 bg-ink-50 border border-ink-300 px-3 py-2 overflow-x-auto">${escapeHtml(q.sampleInput || "ไม่มี")}</pre>
+              </div>
+              <div class="p-3.5 bg-white">
+                <div class="text-[11px] font-mono font-bold uppercase text-ink-950 mb-1">ผลลัพธ์ที่คาดหวัง (Expected Output)</div>
+                <pre class="font-mono text-xs sm:text-sm font-bold text-ink-950 bg-ink-50 border-2 border-ink-950 px-3 py-2 overflow-x-auto">${escapeHtml(q.expectedOutput || "")}</pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Line-by-line Blank C Code Editor -->
+        <div class="border border-ink-950 bg-ink-50 p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 border-b border-ink-300 pb-2">
+            <span class="text-xs font-mono font-bold text-ink-950">[พื้นที่เขียนโค้ดภาษา C ทีละบรรทัด - เขียนเองตั้งแต่บรรทัดแรก]</span>
+            <div class="flex items-center gap-2">
+              <button
+                type="button"
+                onclick="addCodeLine()"
+                ${quizSession.isAnswered ? "disabled" : ""}
+                class="px-3 py-1 bg-white hover:bg-ink-950 hover:text-white text-ink-950 border border-ink-950 text-xs font-bold disabled:opacity-50"
+              >
+                + เพิ่มบรรทัดใหม่
+              </button>
+            </div>
+          </div>
+
+          <!-- Quick C Syntax Toolbar -->
+          <div class="flex flex-wrap items-center gap-1.5">
+            <span class="text-[11px] font-mono text-ink-600 mr-1">แทรกสัญลักษณ์:</span>
+            ${quickTokensHtml}
+          </div>
+
+          <!-- Lines Container -->
+          <div class="space-y-2 pt-1">
+            ${lineRowsHtml}
+          </div>
+
+          ${
+            !quizSession.isAnswered
+              ? `<div class="pt-3 border-t border-ink-300 flex justify-end">
+                  <button type="button" onclick="submitCodeWritingAnswer()" class="px-6 py-2.5 bg-ink-950 hover:bg-ink-800 text-white font-bold text-sm border border-ink-950">
+                    ตรวจโค้ดทีละบรรทัด
+                  </button>
+                </div>`
+              : ""
+          }
+        </div>
+
+        ${codeFeedbackHtml}
+      `;
+    }
+
+    function updateCodeLine(lineIdx, val) {
+      quizSession.codeLines[lineIdx] = val;
+    }
+
+    function addCodeLine(insertAfterIdx = null) {
+      if (quizSession.isAnswered) return;
+      if (insertAfterIdx !== null && insertAfterIdx >= 0 && insertAfterIdx < quizSession.codeLines.length) {
+        quizSession.codeLines.splice(insertAfterIdx + 1, 0, "");
+        renderQuizQuestion();
+        setTimeout(() => {
+          document.getElementById(`code-line-input-${insertAfterIdx + 1}`)?.focus();
+        }, 10);
+      } else {
+        quizSession.codeLines.push("");
+        renderQuizQuestion();
+        setTimeout(() => {
+          document.getElementById(`code-line-input-${quizSession.codeLines.length - 1}`)?.focus();
+        }, 10);
+      }
+    }
+
+    function removeCodeLine(lineIdx) {
+      if (quizSession.isAnswered || quizSession.codeLines.length <= 1) return;
+      quizSession.codeLines.splice(lineIdx, 1);
+      renderQuizQuestion();
+    }
+
+    function handleCodeLineKeydown(e, lineIdx) {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        addCodeLine(lineIdx);
+      }
+    }
+
+    function insertCodeToken(token) {
+      if (quizSession.isAnswered) return;
+      const targetIdx = typeof window._activeCodeLine === "number" && window._activeCodeLine < quizSession.codeLines.length
+        ? window._activeCodeLine
+        : 0;
+      const inputEl = document.getElementById(`code-line-input-${targetIdx}`);
+      if (!inputEl) return;
+
+      const start = inputEl.selectionStart ?? inputEl.value.length;
+      const end = inputEl.selectionEnd ?? inputEl.value.length;
+      const updated = inputEl.value.slice(0, start) + token + inputEl.value.slice(end);
+      quizSession.codeLines[targetIdx] = updated;
+      inputEl.value = updated;
+      inputEl.focus();
+      inputEl.setSelectionRange(start + token.length, start + token.length);
+    }
+
+    function submitCodeWritingAnswer() {
+      if (quizSession.isAnswered) return;
+      const q = quizSession.questions[quizSession.currentIndex];
+      const report = q.evaluate(quizSession.codeLines);
+
+      quizSession.codeEvalReport = report;
+      quizSession.isAnswered = true;
+      quizSession.roundResults.push({
+        question: q,
+        userLines: [...quizSession.codeLines],
+        isCorrect: report.passed
+      });
+
+      if (report.passed) {
+        quizSession.passedInCurrentRun += 1;
+        if (!appState.passedHashes.includes(q.id)) {
+          appState.passedHashes.push(q.id);
+          saveState();
+        }
+      }
+
+      renderQuizQuestion();
+    }
+
+    function selectQuizOption(optIdx) {
+      if (quizSession.isAnswered) return;
+      const q = quizSession.questions[quizSession.currentIndex];
+      const isCorrect = optIdx === q.answer;
+
+      quizSession.selectedOption = optIdx;
+      quizSession.isAnswered = true;
+      quizSession.roundResults.push({
+        question: q,
+        userOption: optIdx,
+        isCorrect
+      });
+
+      if (isCorrect) {
+        quizSession.passedInCurrentRun += 1;
+        if (!appState.passedHashes.includes(q.id)) {
+          appState.passedHashes.push(q.id);
+          saveState();
+        }
+      }
+
+      renderQuizQuestion();
+    }
+
+    function nextQuizQuestion() {
+      if (quizSession.currentIndex + 1 < quizSession.questions.length) {
+        quizSession.currentIndex += 1;
+        const nextQ = quizSession.questions[quizSession.currentIndex];
+        quizSession.selectedOption = null;
+        quizSession.codeLines = nextQ.type === "code" ? [...nextQ.initialLines] : [];
+        quizSession.codeEvalReport = null;
+        quizSession.isAnswered = false;
+        window._activeCodeLine = 0;
+        renderQuizQuestion();
+      } else {
+        showQuizSummary();
+      }
+    }
+
+    function showQuizSummary() {
+      document.getElementById("quiz-question-card").classList.add("hidden");
+      const summaryCard = document.getElementById("quiz-summary-card");
+      summaryCard.classList.remove("hidden");
+
+      const stage = STAGES.find((s) => s.id === currentStageId);
+      const wrongResults = quizSession.roundResults.filter((r) => !r.isCorrect);
+      const correctCount = quizSession.roundResults.length - wrongResults.length;
+      const totalRequired = quizSession.targetCount || stage.quizCount;
+
+      if (wrongResults.length === 0) {
+        const firstTimeClear = !appState.completedStages.includes(stage.id);
+        if (firstTimeClear) {
+          appState.completedStages.push(stage.id);
+          appState.xp += stage.xp;
+          if (stage.id + 1 <= 8 && appState.unlockedStage < stage.id + 1) {
+            appState.unlockedStage = stage.id + 1;
+          }
+          saveState();
+        }
+
+        const nextStage = STAGES.find((s) => s.id === stage.id + 1);
+
+        summaryCard.innerHTML = `
+          <div class="space-y-2 border-b border-ink-300 pb-4">
+            <div class="text-xs font-mono font-bold uppercase text-ink-950">[สถานะการประเมิน: ผ่านเกณฑ์สมบูรณ์]</div>
+            <h3 class="text-xl sm:text-2xl font-bold text-ink-950">
+              ผ่านการทดสอบ${stage.badge} ครบทั้ง ${totalRequired} จาก ${totalRequired} ข้อ
+            </h3>
+            <p class="text-sm text-ink-700 leading-relaxed">
+              ${firstTimeClear
+                ? `ระบบบันทึกคะแนนสะสมเพิ่ม <strong>+${stage.xp} คะแนน</strong> ให้กับบัญชี <strong>${escapeHtml(activeProfile.name)}</strong> และปลดล็อกบทเรียนถัดไปเรียบร้อยแล้ว`
+                : `ท่านผ่านการฝึกทำโจทย์เพิ่มเติมใน${stage.badge} ครบสมบูรณ์อีกครั้ง`}
+            </p>
+          </div>
+
+          <!-- Endless Practice Control in Current Chapter -->
+          <div class="p-4 bg-ink-50 border border-ink-950 space-y-3">
+            <div class="text-xs sm:text-sm font-bold text-ink-950">
+              ฝึกทำโจทย์เพิ่มเติมใน${stage.badge} (กำหนดจำนวนข้อทั้งหมดและจำนวนข้อเขียนโค้ดเองได้):
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <button onclick="startStageQuiz(5, 2)" class="px-3 py-2 bg-white hover:bg-ink-950 hover:text-white text-ink-950 border border-ink-950 text-xs font-bold">
+                ทำต่อ 5 ข้อ (เขียนโค้ด 2)
+              </button>
+              <button onclick="startStageQuiz(10, 3)" class="px-3 py-2 bg-white hover:bg-ink-950 hover:text-white text-ink-950 border border-ink-950 text-xs font-bold">
+                ทำต่อ 10 ข้อ (เขียนโค้ด 3)
+              </button>
+              <div class="flex flex-wrap items-center gap-1.5 ml-auto bg-white border border-ink-950 px-2.5 py-1.5">
+                <span class="text-xs font-bold">รวม:</span>
+                <input id="extra-practice-count" type="number" min="1" max="100" value="10" class="w-14 px-1.5 py-1 border border-ink-950 bg-ink-50 font-mono text-xs font-bold text-center" />
+                <span class="text-xs font-bold">เขียนโค้ด:</span>
+                <input id="extra-practice-code-count" type="number" min="0" max="100" value="3" class="w-14 px-1.5 py-1 border border-ink-950 bg-ink-50 font-mono text-xs font-bold text-center" />
+                <button onclick="startCustomExtraPractice()" class="px-3 py-1.5 bg-ink-950 hover:bg-ink-800 text-white text-xs font-bold">
+                  เริ่มทำชุดใหม่
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-1">
+            <button onclick="goHome()" class="px-4 py-2.5 bg-white hover:bg-ink-100 text-ink-950 border border-ink-950 text-xs sm:text-sm font-bold">
+              กลับสู่สารบัญบทเรียน
+            </button>
+            ${
+              nextStage
+                ? `<button onclick="openStage(${nextStage.id})" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs sm:text-sm font-bold">
+                    ศึกษาต่อ ${nextStage.badge}: ${nextStage.title} ->
+                  </button>`
+                : `<button onclick="openModal('cheatsheet-modal')" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs sm:text-sm font-bold">
+                    เปิดบัตรสรุปเนื้อหาก่อนสอบ
+                  </button>`
+            }
+          </div>
+        `;
+      } else {
+        const wrongListHtml = wrongResults
+          .map(
+            (r, idx) => `
+          <div class="p-4 bg-ink-50 border border-ink-950 text-xs sm:text-sm space-y-1.5">
+            <div class="font-bold text-ink-950">[ข้อที่ผิดลำดับที่ ${idx + 1}] ${escapeHtml(r.question.question)}</div>
+            <div class="text-ink-800"><strong>คำอธิบาย:</strong> ${r.question.explanation}</div>
+          </div>
+        `
+          )
+          .join("");
+
+        summaryCard.innerHTML = `
+          <div class="space-y-2 border-b border-ink-300 pb-4">
+            <div class="text-xs font-mono font-bold uppercase text-ink-950">[สถานะการประเมิน: ยังไม่ผ่านเกณฑ์ครบทุกข้อ]</div>
+            <h3 class="text-xl sm:text-2xl font-bold text-ink-950">
+              ทำถูกต้อง ${correctCount} ข้อ | ตอบผิด ${wrongResults.length} ข้อ
+            </h3>
+            <p class="text-sm text-ink-700 leading-relaxed">
+              ระบบได้บันทึกผลข้อที่ทำถูกต้องแล้ว (${quizSession.passedInCurrentRun}/${totalRequired} ข้อ) สำหรับอีก <strong>${wrongResults.length} ข้อที่ตอบผิด</strong> ระบบจะ<strong>สร้างโจทย์พารามิเตอร์ชุดใหม่ที่ไม่ซ้ำกับข้อเดิม</strong>ให้ทำแก้ตัวจนกว่าจะผ่านครบทุกข้อ
+            </p>
+          </div>
+
+          <div class="space-y-2.5">
+            <h4 class="text-sm font-bold text-ink-950">สรุปรายละเอียดข้อที่ตอบผิดในรอบนี้:</h4>
+            ${wrongListHtml}
+          </div>
+
+          <div class="flex flex-wrap gap-3 pt-2">
+            <button onclick="switchStageStep('tutor')" class="px-4 py-2.5 bg-white hover:bg-ink-100 text-ink-950 border border-ink-950 text-xs sm:text-sm font-bold">
+              ซักถามผู้ช่วยสอนก่อนทำใหม่
+            </button>
+            <button onclick="retryWrongWithNewNonRepeatingQuestions()" class="px-5 py-2.5 bg-ink-950 hover:bg-ink-800 text-white border border-ink-950 text-xs sm:text-sm font-bold">
+              สุ่มโจทย์ใหม่ไม่ซ้ำเดิมเฉพาะข้อที่ผิด (${wrongResults.length} ข้อ) ->
+            </button>
+          </div>
+        `;
+      }
+    }
+
+    // =========================================================================
+    // 8. SAMPLE 5 QUESTIONS MODAL & MODALS CONTROL
+    // =========================================================================
+    function openModal(id) {
+      document.getElementById(id).classList.remove("hidden");
+      if (id === "samples-modal") {
+        renderSampleModal(activeSampleTopic);
+      } else if (id === "math-proof-modal") {
+        renderMathProofModal();
+      } else if (id === "profile-modal") {
+        renderProfileModal();
+      }
+    }
+
+    function renderMathProofModal() {
+      const body = document.getElementById("math-proof-body");
+      const rows = STAGES.slice(0, 8)
+        .map(
+          (s) => `
+          <tr>
+            <td class="p-2.5 font-mono font-bold border border-ink-300 whitespace-nowrap">${s.badge}</td>
+            <td class="p-2.5 border border-ink-300 font-semibold">${escapeHtml(s.title)}</td>
+            <td class="p-2.5 border border-ink-300 text-xs text-ink-700">${escapeHtml(s.comboFormula)}</td>
+            <td class="p-2.5 font-mono font-bold border border-ink-300 text-right whitespace-nowrap">${s.comboCount.toLocaleString()}</td>
+          </tr>
+        `
+        )
+        .join("");
+
+      const totalReal = STAGES.slice(0, 8).reduce((acc, s) => acc + s.comboCount, 0);
+
+      body.innerHTML = `
+        <div class="p-3.5 bg-ink-50 border border-ink-950 text-xs leading-relaxed">
+          ระบบสร้างโจทย์เชิงพารามิเตอร์ (Parametric Generator) คำนวณจากการสับเปลี่ยน <strong>ชื่อตัวแปร (24 ตัวแปร), ช่วงตัวเลขจริง, ตัวดำเนินการ, ข้อความผลลัพธ์ (40 ชุด) และรูปแบบ Input / Output</strong> ซึ่งแต่ละชุดพารามิเตอร์ให้โค้ดและคำตอบที่แตกต่างกันจริงทุกข้อ:
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse border border-ink-950 text-xs">
+            <thead>
+              <tr class="bg-ink-950 text-white">
+                <th class="p-2.5 border border-ink-700">บทเรียน</th>
+                <th class="p-2.5 border border-ink-700">หัวข้อเนื้อหา</th>
+                <th class="p-2.5 border border-ink-700">สูตรผลคูณพารามิเตอร์จริง (MCQ + เขียนโค้ดตาม Output)</th>
+                <th class="p-2.5 border border-ink-700 text-right">จำนวนรูปแบบจริง</th>
+              </tr>
+            </thead>
+            <tbody class="bg-white">
+              ${rows}
+              <tr class="bg-ink-100 font-bold">
+                <td colspan="3" class="p-2.5 border border-ink-950 text-right">ผลรวมรูปแบบโจทย์จริงทั้งหมด (บทที่ 0 - บทที่ 7):</td>
+                <td class="p-2.5 border border-ink-950 font-mono text-right">${totalReal.toLocaleString()} รูปแบบ</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.add("hidden");
+    }
+
+    function regenerateSampleSet() {
+      renderSampleModal(activeSampleTopic);
+    }
+
+    function renderSampleModal(stageId) {
+      activeSampleTopic = stageId;
+      const tabsEl = document.getElementById("sample-topic-tabs");
+      tabsEl.innerHTML = STAGES.map((s) => {
+        const active = s.id === stageId;
+        return `
+          <button
+            onclick="renderSampleModal(${s.id})"
+            class="px-3 py-1.5 text-xs font-mono font-bold whitespace-nowrap border transition-colors ${
+              active
+                ? "bg-ink-950 text-white border-ink-950"
+                : "bg-white text-ink-950 border-ink-400 hover:bg-ink-200"
+            }"
+          >
+            ${s.badge}
+          </button>
+        `;
+      }).join("");
+
+      const stage = STAGES.find((s) => s.id === stageId);
+      document.getElementById("sample-topic-heading").textContent = `${stage.badge}: ${stage.title}`;
+
+      const tempSeen = new Set();
+      const samples = [];
+      for (let i = 0; i < 3; i++) {
+        const q = generateUniqueMCQQuestionForStage(stageId, tempSeen, new Set());
+        tempSeen.add(q.id);
+        samples.push(q);
+      }
+      for (let i = 0; i < 2; i++) {
+        const q = generateUniqueCodeQuestionForStage(stageId, tempSeen, new Set());
+        tempSeen.add(q.id);
+        samples.push(q);
+      }
+
+      const optionLetters = ["ก", "ข", "ค", "ง"];
+      const listEl = document.getElementById("sample-questions-list");
+      listEl.innerHTML = samples
+        .map((q, i) => {
+          if (q.type === "mcq") {
+            return `
+              <div class="p-4 bg-ink-50 border border-ink-950 space-y-2.5">
+                <div class="flex items-center justify-between text-xs font-mono text-ink-500">
+                  <span>ตัวอย่างที่ ${i + 1} [ปรนัยวิเคราะห์โค้ด]</span>
+                  <span>รหัสโครงสร้าง: ${q.id}</span>
+                </div>
+                <div class="font-bold text-sm text-ink-950">
+                  ${escapeHtml(q.question)}
+                </div>
+                ${
+                  q.code
+                    ? `<pre class="bg-white border border-ink-300 p-3 font-mono text-xs overflow-x-auto">${formatCodeWithLineNumbers(q.code)}</pre>`
+                    : ""
+                }
+                <div class="p-3 bg-white border-l-4 border-ink-950 text-xs sm:text-sm space-y-1">
+                  <div class="font-bold text-ink-950">
+                    เฉลยที่ถูกต้อง: [${optionLetters[q.answer]}] ${escapeHtml(q.options[q.answer])}
+                  </div>
+                  <div class="text-ink-800">
+                    <strong>คำอธิบาย:</strong> ${q.explanation}
+                  </div>
+                </div>
+              </div>
+            `;
+          }
+
+          return `
+            <div class="p-4 bg-ink-50 border border-ink-950 space-y-2.5">
+              <div class="flex items-center justify-between text-xs font-mono text-ink-500">
+                <span>ตัวอย่างที่ ${i + 1} [เขียนโค้ดภาษา C เองตั้งแต่บรรทัดแรก]</span>
+                <span>รหัสโครงสร้าง: ${q.id}</span>
+              </div>
+              <div class="font-bold text-sm text-ink-950">
+                ${escapeHtml(q.question)}
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs font-mono">
+                <div class="p-2 bg-white border border-ink-300"><strong>Sample Input:</strong> ${escapeHtml(q.sampleInput || "ไม่มี")}</div>
+                <div class="p-2 bg-white border border-ink-950"><strong>Expected Output:</strong> ${escapeHtml(q.expectedOutput || "")}</div>
+              </div>
+              <div class="p-3 bg-white border-l-4 border-ink-950 text-xs sm:text-sm space-y-2">
+                <div class="font-bold text-ink-950">[แนวทางเฉลยโค้ดทีละบรรทัดฉบับสมบูรณ์]</div>
+                <pre class="bg-ink-50 border border-ink-300 p-2.5 font-mono text-xs overflow-x-auto">${formatCodeWithLineNumbers(q.sampleSolution.join("\n"))}</pre>
+                <div class="text-ink-800">
+                  <strong>คำอธิบาย:</strong> ${q.explanation}
+                </div>
+              </div>
+            </div>
+          `;
+        })
+        .join("");
+    }
+
+    function executeResetProgress() {
+      appState = {
+        unlockedStage: 0,
+        completedStages: [],
+        xp: 0,
+        passedHashes: [],
+        seenHashes: [],
+        unlockAllMode: false
+      };
+      saveState();
+      closeModal("reset-modal");
+      goHome();
+      showToast("ล้างประวัติการเรียนและรหัสโครงสร้างโจทย์ทั้งหมดเรียบร้อยแล้ว");
+    }
+
+    // =========================================================================
+    // 9. HELPERS & INITIALIZATION
+    // =========================================================================
+    function formatCodeWithLineNumbers(codeStr) {
+      const lines = String(codeStr).split("\n");
+      return lines
+        .map((line, idx) => {
+          const lineNo = String(idx + 1).padStart(2, " ");
+          return `<span class="text-ink-400 select-none mr-3">${lineNo} |</span>${escapeHtml(line)}`;
+        })
+        .join("\n");
+    }
+
+    function escapeHtml(str) {
+      if (!str) return "";
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function escapeAttr(str) {
+      return String(str).replace(/'/g, "\\'").replace(/"/g, "&quot;");
+    }
+
+    function formatBotMarkdown(text) {
+      let safe = escapeHtml(text);
+      safe = safe.replace(/```(?:c|cpp)?\n?([\s\S]*?)```/g, (_, code) => {
+        return `<pre class="my-2 p-3 bg-white border border-ink-950 text-ink-950 font-mono text-xs overflow-x-auto">${code.trim()}</pre>`;
+      });
+      safe = safe.replace(/`([^`]+)`/g, `<code class="px-1.5 py-0.5 bg-ink-200 font-mono text-xs font-semibold">$1</code>`);
+      safe = safe.replace(/\*\*([^*]+)\*\*/g, `<strong>$1</strong>`);
+      safe = safe.replace(/\n/g, "<br/>");
+      return safe;
+    }
+
+    window.onload = function () {
+      loadState();
+      renderMissionMap();
+    };
+  </script>
+</body>
+</html>
